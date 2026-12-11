@@ -1,11 +1,19 @@
 [
  {
-  "v": "1.132 · préversion",
+  "v": "1.133 · préversion",
   "d": "11 déc. 2026",
   "items": [
    "Planning de la semaine et Programme : un jour de repos où une activité est enregistrée affiche l’activité faite (✅) au lieu de « Repos ».",
    "Parcours GPX : virages et changements de direction mieux détectés (dès 28°, plusieurs échelles), annonce dès 200 m avec bandeau, vibration à 170 m puis rappel à l’approche (40 m).",
    "Carte orientée dans le sens de la course : le sens de déplacement est toujours vers le haut de l’écran, le coureur en bas de l’écran ; fin du tour complet de la carte au passage plein nord ; cap calculé sur au moins 15 m."
+  ]
+ },
+ {
+  "v": "1.132",
+  "d": "1 déc. 2026",
+  "rel": "v1.132",
+  "items": [
+   "Mise à jour mensuelle automatique de la liste des courses (calendrier des épreuves proposées dans le profil)."
   ]
  },
  {
