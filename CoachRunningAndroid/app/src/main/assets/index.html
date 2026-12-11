@@ -355,7 +355,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
         <div><span class="lk">Pente</span><b id="gsl">--</b><i>%</i></div>
         <div><span class="lk">Moyenne</span><b id="gavg">--</b><i>/km</i></div>
         <div><span class="lk">FC</span><b id="hr">--</b><i>bpm</i></div>
-        <div id="tpw" class="hidden"><span class="lk">Puissance</span><b id="gpw">--</b><i>W</i></div>
+        <div id="tpw" class="hidden"><span class="lk" id="tpwl">Puissance</span><b id="gpw">--</b><i>W</i></div>
         <div id="tcad" class="hidden"><span class="lk">Cadence</span><b id="gcad">--</b><i>tr/min</i></div>
       </div>
       <div class="lhz" id="hrz"></div>
@@ -572,6 +572,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p><b>Rappel de ravitaillement</b> : dans « Avant de partir », cochez « Rappel de ravitaillement » et réglez le premier rappel (minutes depuis le départ) et le rythme suivant (vide = une seule fois). À chaque échéance : 2 vibrations, 2 bips et un message « Ravitaillement ».</p>
     <p><b>Pente</b> : pendant la sortie, la case « Pente » affiche le pourcentage de pente sur les 50 derniers mètres environ (+ en montée, − en descente ; orange au-delà de +8 %, bleu en dessous de −8 %). Elle vient de l’altitude du GPS, lissée : elle réagit avec un peu de retard et reste approximative. « -- » tant que 30 m n’ont pas été parcourus ou sans altitude.</p>
     <p><b>Jours de repos</b> : quand vous avez enregistré une activité un jour prévu en repos, le planning de la semaine et le Programme affichent l’activité faite (✅) à la place de « Repos ».</p>
+    <p><b>Puissance estimée</b> : sans capteur de puissance, la case « Puiss. est. » affiche une estimation en watts pendant la sortie, calculée avec votre poids (Profil), la vitesse et la pente. Course et marche : modèle de coût énergétique de Minetti (rendement 0,25), à comparer entre vos sorties plutôt qu’à un capteur du type Stryd. Vélo, VTT, gravel : résistances de pente, de roulement et de l’air (vélo 9 kg, VTT 13 kg, position moyenne). Home trainer : puissance réelle du trainer. La moyenne est enregistrée avec « ~ » et « (estimée) » dans l’Historique, et la courbe de puissance apparaît dans Détail d’une activité.</p>
     <p><b>Puissance moyenne</b> : dans le formulaire « Ajouter une activité » (ou « Modifier »), le champ facultatif « Puissance moyenne (W) » enregistre la puissance de la séance (vélo, home trainer). En modification, la durée peut être corrigée librement (le contrôle anti-doublon ne s’applique qu’aux nouvelles activités) et les messages d’erreur s’affichent juste au-dessus du bouton. Elle s’affiche dans l’Historique avec la FC et la cadence. Même principe pour la « Vitesse moyenne (km/h) » : si vous ne renseignez pas la distance, elle est calculée à partir de la vitesse et de la durée.</p>
     <p><b>Compteur Bryton</b> : Bryton Active n’écrit pas dans Health Connect. Deux solutions : (1) Bryton Active → Strava (synchro automatique) puis Strava → Health Connect (durée, distance, calories) ; (2) dans Bryton Active ouvrir la sortie, exporter le fichier .fit ou .gpx et l’importer ici avec « Choisir un ou plusieurs fichiers » (trace GPS, FC et D+ complets).</p>
     <p><b>Pente en couleur</b> : sur la carte, le parcours GPX chargé et le tracé déjà parcouru sont colorés par tronçon de ≈100 m selon la pente (bleu : descente, vert : plat, jaune/orange/rouge : montée, violet : &gt; 12 %). Visible aussi dans le détail d’une sortie de l’Historique.</p>
@@ -1436,6 +1437,21 @@ function lrBox(date,after){
   b.onclick=e=>{e.stopPropagation();lrPick(date,after)};
   return d;
 }
+/* Puissance estimée (modèle) : course et marche = coût énergétique de Minetti × masse × vitesse × rendement 0,25 ; vélo = résistances (pente, roulement, air) */
+function estPower(sport,v,gr){
+  const m=+(profile&&profile.weight)||70;if(!(v>0.3))return null;
+  const i=Math.max(-.45,Math.min(.45,gr/100));
+  if(sport==="RUN_ROUTE"||sport==="RUN_TRAIL"||sport==="RUN_MIXED"){
+    const C=155.4*i**5-30.4*i**4-43.3*i**3+46.3*i**2+19.5*i+3.6;return Math.max(0,C*m*v*.25);
+  }
+  if(sport==="WALK"){const C=280.5*i**5-58.7*i**4-76.8*i**3+51.9*i**2+19.6*i+2.5;return Math.max(0,C*m*v*.25)}
+  if(sport==="CYCLING"||sport==="MTB"||sport==="GRAVEL"){
+    const mt=m+(sport==="MTB"?13:9),cr=sport==="CYCLING"?.005:sport==="GRAVEL"?.008:.012,cda=sport==="CYCLING"?.4:.55,th=Math.atan(i);
+    return Math.max(0,(mt*9.81*(Math.sin(th)+cr*Math.cos(th))+.5*1.2*cda*v*v)*v/.97);
+  }
+  return null;
+}
+let pwE=null,pwSum=0,pwDt=0;
 /* Orientation de la carte : nord en haut (N) ou sens du déplacement (↑) */
 let hdg=0,hdgOk=false;
 const headMode=()=>!!prefs.mapHead;
@@ -1487,6 +1503,7 @@ new MutationObserver(()=>{const t=$("gmsg").textContent;$("lgps").textContent=t.
 $("lrec").onclick=()=>{follow=true;clearTimeout(fT);rotApply();if(lmap&&lmark){lmap.setView(lmark.getLatLng(),Math.max(lmap.getZoom(),16));followTo(lmark.getLatLng())}};
 
 function resetLive(){
+  pwE=null;pwSum=0;pwDt=0;if(!trOn){$("tpw").classList.add("hidden");$("gpw").textContent="--";$("tpwl").textContent="Puissance"}
   turnIdx=0;turnSaid=-1;turnSaid2=-1;hdgOk=false;gRaw=[];gDist=0;gGain=0;gBase=null;gEle=[];hrSamples=[];lastHr=0;lowSince=0;lowFired=false;trPw=[];trCad=[];trRaw=[];trDist=0;trLastT=0;splits=[];lastPt=null;nIdx=0;nextRec=recapKm||0;
   ["gdist","gdp"].forEach(i=>$(i).textContent=i==="gdist"?"0,00":"0");
   $("gpace").textContent=$("gavg").textContent=$("hr").textContent=$("gsl").textContent="--";$("hrz").textContent="";
@@ -1530,6 +1547,12 @@ function addPt(t,la,lo,alt,hr){
   {let sl=null;if(p.ele!=null){let k=gRaw.length-1,dd=0;while(k>0&&dd<50){dd+=hav(gRaw[k-1].lat,gRaw[k-1].lon,gRaw[k].lat,gRaw[k].lon)*1000;k--}
     if(dd>=30&&gRaw[k].ele!=null)sl=Math.max(-40,Math.min(40,(p.ele-gRaw[k].ele)/dd*100))}
    const g=$("gsl");if(sl==null){g.textContent="--";g.style.color=""}else{const v=Math.round(sl);g.textContent=(v>0?"+":v<0?"−":"")+Math.abs(v);g.style.color=v>=8?"#ff9f43":v<=-8?"#6ab0ff":""}}
+  /* puissance estimée (si pas de capteur de puissance) */
+  if(!trOn){
+    const g=$("gsl").textContent,gr=g==="--"?0:+g.replace("−","-"),e=curPace>0?estPower(liveSport,1000/curPace,gr):null;
+    if(e!=null){pwE=pwE==null?e:pwE*.75+e*.25;p.pw=Math.round(pwE);const pv=gRaw.length>1?gRaw[gRaw.length-2]:null;if(pv){const dt=Math.min(10,(t-pv.t)/1000);pwSum+=pwE*dt;pwDt+=dt}
+      $("tpw").classList.remove("hidden");$("gpw").textContent=Math.round(pwE);$("tpwl").textContent="Puiss. est."}
+  }
   /* récap */
   if(recapKm&&gDist/1000>=nextRec){
     const km=nextRec;nextRec+=recapKm;
@@ -1936,6 +1959,7 @@ $("cfm-save").onclick=async()=>{
   const hasG=gRaw.length>=5&&gDist>=50;
   const rec={id:uid(),date:new Date(t0).toLocaleDateString("sv-SE"),sport:liveSport,min:min,sec:sec,ts:t0,rpe:rpe,hr:avg,kcal:kcalFor(min,rpe,hasG?gDist/1000/(Math.max(1,min)/60):0)};
   if(trPw.length>=10){rec.pw=Math.round(trPw.reduce((a,b)=>a+b,0)/trPw.length);if(trCad.length)rec.cad=Math.round(trCad.reduce((a,b)=>a+b,0)/trCad.length);if(!hasG&&trDist>=100){rec.km=Math.round(trDist/100)/10}}
+  if(!(rec.pw>0)&&pwDt>=60&&pwSum>0){rec.pw=Math.round(pwSum/pwDt);rec.pwe=1}
   if(!hasG&&trRaw.length>=10){const tp=mkTrace(trRaw.map(p=>({t:p.t,d:p.d,hr:p.hr,cad:p.cad,pw:p.pw})));if(tp)traces[rec.id]=tp}
   let pts=null;
   if(hasG){pts=mkTrace(gRaw.map(p=>({t:p.t,lat:p.lat,lon:p.lon,ele:p.ele,hr:p.hr})));rec.km=Math.round(gDist/100)/10;rec.dplus=Math.round(gGain);if(pts)traces[rec.id]=pts}
@@ -2795,6 +2819,7 @@ $("a-add").onclick=()=>{
   if(dp>0)rec.dplus=dp;
   const pw=Math.round(+$("a-pw").value||0);
   if(pw>0)rec.pw=pw;
+  if(pw>0&&editing&&editing.pwe&&pw===editing.pw)rec.pwe=1;
   if(spd>0)rec.spd=Math.round(spd*10)/10;
   if(editing&&editing.cad)rec.cad=editing.cad;
   if(editing&&editing.ts)rec.ts=editing.ts;else if(pending.ts)rec.ts=pending.ts;
@@ -2890,7 +2915,7 @@ function renderActs(){
       b2.onclick=()=>{const i=sessions.indexOf(s);if(i>=0){sessions.splice(i,1);delete traces[s.id];persistT();if(editing===s)endEdit();persist();renderActs()}};
       a.style.cursor="pointer";a.setAttribute("role","button");a.tabIndex=0;
       const more=document.createElement("small");more.className="mute";more.style.display="none";more.style.marginTop="4px";
-      more.textContent=[s.hr?"FC moy. "+s.hr+" bpm":"",s.spd||(s.km&&s.min)?"vitesse moy. "+String(s.spd||Math.round(s.km/(s.min/60)*10)/10).replace(".",",")+" km/h":"",s.pw?"puissance moy. "+s.pw+" W":"",s.cad?"cadence moy. "+s.cad+" tr/min":"",s.kcal?s.kcal+" kcal":"",s.rpe?"RPE "+s.rpe+"/10":"",s.km&&s.min?"allure moy. "+fmtP(s.min*60/s.km)+" /km":"","pas de trace GPS"].filter(Boolean).join(" · ");
+      more.textContent=[s.hr?"FC moy. "+s.hr+" bpm":"",s.spd||(s.km&&s.min)?"vitesse moy. "+String(s.spd||Math.round(s.km/(s.min/60)*10)/10).replace(".",",")+" km/h":"",s.pw?"puissance moy. "+(s.pwe?"~":"")+s.pw+" W"+(s.pwe?" (estimée)":""):"",s.cad?"cadence moy. "+s.cad+" tr/min":"",s.kcal?s.kcal+" kcal":"",s.rpe?"RPE "+s.rpe+"/10":"",s.km&&s.min?"allure moy. "+fmtP(s.min*60/s.km)+" /km":"","pas de trace GPS"].filter(Boolean).join(" · ");
       a.onclick=()=>{if(traces[s.id]){detailId=s.id;show("stats");$("d-sel").scrollIntoView()}else{more.style.display=more.style.display==="none"?"block":"none"}};
       a.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();a.click()}};
       if(!traces[s.id]){const d=document.createElement("div");d.append(more);a.append(d)}
