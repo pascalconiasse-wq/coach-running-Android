@@ -573,7 +573,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p><b>Pente</b> : pendant la sortie, la case « Pente » affiche le pourcentage de pente sur les 50 derniers mètres environ (+ en montée, − en descente ; orange au-delà de +8 %, bleu en dessous de −8 %). Elle vient de l’altitude du GPS, lissée : elle réagit avec un peu de retard et reste approximative. « -- » tant que 30 m n’ont pas été parcourus ou sans altitude.</p>
     <p><b>Jours de repos</b> : quand vous avez enregistré une activité un jour prévu en repos, le planning de la semaine et le Programme affichent l’activité faite (✅) à la place de « Repos ».</p>
     <p><b>Puissance estimée</b> : sans capteur de puissance, la case « Puiss. est. » affiche une estimation en watts pendant la sortie, calculée avec votre poids (Profil), la vitesse et la pente. Course et marche : modèle de coût énergétique de Minetti (rendement 0,25), à comparer entre vos sorties plutôt qu’à un capteur du type Stryd. Vélo, VTT, gravel : résistances de pente, de roulement et de l’air (vélo 9 kg, VTT 13 kg, position moyenne). Home trainer : puissance réelle du trainer. Elle n’apparaît que si le type d’activité choisi est Course, Trail, Course mixte, Marche, Vélo route, VTT ou Gravel, et à partir de quelques secondes de mouvement GPS. La moyenne est enregistrée avec « ~ » et « (estimée) » dans l’Historique, et la courbe de puissance apparaît dans Détail d’une activité.</p>
-    <p><b>Puissance d’une sortie déjà faite</b> : dans Courbes › Détail d’une activité, le bouton « Estimer la puissance de cette sortie » calcule la puissance estimée d’une sortie enregistrée avec sa trace (course, marche, vélo, VTT, gravel). La courbe apparaît et la moyenne est ajoutée à l’Historique avec « (estimée) ». « Recalculer » refait le calcul, par exemple après avoir changé votre poids. Une puissance mesurée n’est jamais remplacée.</p>
+    <p><b>Puissance toujours estimée</b> : chaque sortie avec trace (course, marche, vélo, VTT, gravel) reçoit automatiquement une puissance estimée, y compris les sorties passées, sans bouton à toucher : courbe et résumé dans Détail d’une activité, moyenne dans l’Historique (« (estimée) »). Si un capteur de puissance a mesuré la sortie (home trainer, import d’un fichier avec puissance), la puissance mesurée est utilisée à la place et n’est jamais remplacée. Quand vous changez votre poids, les estimations se recalculent à l’ouverture de l’appli.</p>
     <p><b>Résumé de l’activité</b> : le résumé du Détail d’une activité affiche aussi la puissance moyenne, la puissance maximale (moyenne sur 5 mesures, pour ne pas compter un pic isolé) et la puissance moyenne par kg, quand la sortie a une courbe de puissance. « (est.) » et « ~ » indiquent une puissance estimée.</p>
     <p><b>Puissance moyenne</b> : dans le formulaire « Ajouter une activité » (ou « Modifier »), le champ facultatif « Puissance moyenne (W) » enregistre la puissance de la séance (vélo, home trainer). En modification, la durée peut être corrigée librement (le contrôle anti-doublon ne s’applique qu’aux nouvelles activités) et les messages d’erreur s’affichent juste au-dessus du bouton. Elle s’affiche dans l’Historique avec la FC et la cadence. Même principe pour la « Vitesse moyenne (km/h) » : si vous ne renseignez pas la distance, elle est calculée à partir de la vitesse et de la durée.</p>
     <p><b>Compteur Bryton</b> : Bryton Active n’écrit pas dans Health Connect. Deux solutions : (1) Bryton Active → Strava (synchro automatique) puis Strava → Health Connect (durée, distance, calories) ; (2) dans Bryton Active ouvrir la sortie, exporter le fichier .fit ou .gpx et l’importer ici avec « Choisir un ou plusieurs fichiers » (trace GPS, FC et D+ complets).</p>
@@ -1961,7 +1961,7 @@ $("cfm-save").onclick=async()=>{
   const hasG=gRaw.length>=5&&gDist>=50;
   const rec={id:uid(),date:new Date(t0).toLocaleDateString("sv-SE"),sport:liveSport,min:min,sec:sec,ts:t0,rpe:rpe,hr:avg,kcal:kcalFor(min,rpe,hasG?gDist/1000/(Math.max(1,min)/60):0)};
   if(trPw.length>=10){rec.pw=Math.round(trPw.reduce((a,b)=>a+b,0)/trPw.length);if(trCad.length)rec.cad=Math.round(trCad.reduce((a,b)=>a+b,0)/trCad.length);if(!hasG&&trDist>=100){rec.km=Math.round(trDist/100)/10}}
-  if(!(rec.pw>0)&&pwDt>=60&&pwSum>0){rec.pw=Math.round(pwSum/pwDt);rec.pwe=1}
+  if(!(rec.pw>0)&&pwDt>=60&&pwSum>0){rec.pw=Math.round(pwSum/pwDt);rec.pwe=1;rec.pwW=+(profile&&profile.weight)||70}
   if(!hasG&&trRaw.length>=10){const tp=mkTrace(trRaw.map(p=>({t:p.t,d:p.d,hr:p.hr,cad:p.cad,pw:p.pw})));if(tp)traces[rec.id]=tp}
   let pts=null;
   if(hasG){pts=mkTrace(gRaw.map(p=>({t:p.t,lat:p.lat,lon:p.lon,ele:p.ele,hr:p.hr})));rec.km=Math.round(gDist/100)/10;rec.dplus=Math.round(gGain);if(pts)traces[rec.id]=pts}
@@ -2938,6 +2938,7 @@ function detailLayers(){
 /* Fond de carte par défaut : plan IGN (les serveurs OpenStreetMap et CARTO refusent ou limitent les requêtes d’une appli sans clé) */
 const OSM="https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&FORMAT=image/png",OSMA="© IGN / Géoplateforme";
 const IGN="https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&LAYER=";
+try{setTimeout(autoEst,1500)}catch(e){}
 function renderDetailSel(){
   const sel=$("d-sel"),list=sessions.filter(s=>traces[s.id]).reverse();
   sel.innerHTML="";
@@ -2949,7 +2950,7 @@ function renderDetailSel(){
 $("d-sel").onchange=e=>{detailId=e.target.value;renderDetail()};
 /* Estimation de la puissance d'une sortie déjà enregistrée (trace avec distance et altitude) */
 const PWSPORTS=["RUN_ROUTE","RUN_TRAIL","RUN_MIXED","WALK","CYCLING","MTB","GRAVEL"];
-function applyEstPower(id){
+function applyEstPower(id,noSave){
   const s=sessions.find(x=>x.id===id),pts=traces[id];
   if(!s||!pts||pts.length<10||!PWSPORTS.includes(s.sport))return false;
   const ms=speedSeries(pts,isPace(s));let e=null,sum=0,tot=0,prev=null,k=0;
@@ -2962,8 +2963,11 @@ function applyEstPower(id){
     const a=dt>0?1-Math.exp(-dt/10):1;e=e==null?raw:e+(raw-e)*a;p[7]=Math.round(e);sum+=e*dt;tot+=dt;
   }
   if(tot<60)return false;
-  s.pw=Math.round(sum/tot);s.pwe=1;persist();persistT();return true;
+  s.pw=Math.round(sum/tot);s.pwe=1;s.pwW=+(profile&&profile.weight)||70;if(!noSave){persist();persistT()}return true;
 }
+/* La puissance est toujours estimée ; une puissance mesurée (capteur, home trainer, import) la remplace et n'est jamais écrasée */
+function estNeeded(s){return PWSPORTS.includes(s.sport)&&traces[s.id]&&(!s.pw||(s.pwe&&s.pwW!==(+(profile&&profile.weight)||70)))}
+function autoEst(){let ch=false;sessions.forEach(s=>{if(estNeeded(s)&&applyEstPower(s.id,true))ch=true});if(ch){persist();persistT()}return ch}
 function renderDetail(){
   const s=sessions.find(x=>x.id===detailId),pts=traces[detailId];
   if(!s||!pts)return;
@@ -2971,9 +2975,7 @@ function renderDetail(){
   const sn=$("d-snap");if(maps[detailId]){sn.src=maps[detailId];sn.classList.remove("hidden")}else{sn.classList.add("hidden");sn.removeAttribute("src")}
   const run=isPace(s),n=pts.length;
   $("d-info").textContent=[fmtDate(s.date),durText(s),s.km?dec(s.km)+" km":"",s.dplus?"+"+s.dplus+" m":"",s.hr?s.hr+" bpm":""].filter(Boolean).join(" · ");
-  {let b=$("d-pwb");if(!b){b=document.createElement("button");b.id="d-pwb";b.className="alt";b.style.cssText="margin:8px 0";$("d-info").insertAdjacentElement("afterend",b);
-    b.onclick=()=>{if(applyEstPower(detailId)){renderDetail();try{renderActs()}catch(e){}}else alert("Estimation impossible : trace trop courte ou sans altitude et distance.")}}
-   const ok=PWSPORTS.includes(s.sport)&&(!s.pw||s.pwe);b.classList.toggle("hidden",!ok);b.textContent=s.pwe?"⚡ Recalculer la puissance estimée":"⚡ Estimer la puissance de cette sortie"}
+  if(estNeeded(s)){applyEstPower(detailId)}
   const X=pts.map(p=>(p[1]/1000).toFixed(1));
   const line=(id,vals,color,o)=>{
     const a=vals.map((v,i)=>({x:X[i],v:v})).filter(p=>p.v!=null&&isFinite(p.v)),c=$(id),ok=a.length>=2;
