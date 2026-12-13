@@ -13,7 +13,8 @@
    "Puissance estimée : calcul relancé aussi à l’ouverture de l’Historique et des Courbes, pour inclure les sorties arrivées après le démarrage (synchro de la montre). Les sorties sans type enregistré (anciennes sorties, importées) sont maintenant traitées comme de la course et reçoivent aussi une puissance estimée.",
    "Roue ⚙ › Sauvegarde et mises à jour : une préversion affiche maintenant son numéro après la version (par exemple « 1.133 (préversion n°10) »), pour savoir laquelle est installée.",
    "Détail d’une activité : si la puissance moyenne est connue sans courbe de puissance (valeur de la montre, saisie manuelle), elle s’affiche quand même dans le résumé ; si elle ne peut pas être calculée, la case « Puissance » indique pourquoi.",
-   "Puissance mesurée par la montre sans courbe : la moyenne de la montre est conservée et la courbe de puissance est estimée à partir de l’allure et de la pente (puissance max marquée « est. »)."
+   "Puissance mesurée par la montre sans courbe : la moyenne de la montre est conservée et la courbe de puissance est estimée à partir de l’allure et de la pente (puissance max marquée « est. »).",
+   "Courbes : nouvel onglet « Puissance » (puissance moyenne de chaque sortie, mesurée ou estimée), comme les courbes de FC, de charge ou d’activité."
   ]
  },
  {

@@ -581,7 +581,8 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p>« Synchroniser maintenant » (roue ⚙, rubrique synchronisation) lit Health Connect (30 jours) : synchronisez d’abord la montre vers COROS, qui doit écrire dans Health Connect. Une sortie déjà enregistrée par le téléphone est fusionnée avec celle de la montre : on garde les données en plus (FC, dénivelé, calories ; la trace GPS de la montre si elle en a une, sinon celle du téléphone enrichie de la FC et de l’altitude) et le doublon disparaît. Un doublon est reconnu quand les départs sont à moins de 15 min et les durées proches. Import de fichiers FIT, GPX, TCX possible depuis la roue ⚙. Garmin : uniquement via Health Connect ou export de fichier.</p></details>
   <details class="card"><summary><b>Courbes et détail</b></summary>
     <p><b>Partager une trace</b> : dans le détail d’une sortie, « 📤 Partager la trace (GPX) » ouvre la fenêtre de partage Android (messagerie, mail, Drive…) pour envoyer le fichier GPX à quelqu’un. Il faut que la sortie ait une trace GPS.</p>
-    <p>Pour chaque activité : plan IGN ou photos aériennes au choix (ou image enregistrée pendant la séance), courbes d’allure, FC et altitude. Le dénivelé est corrigé avec l’altimétrie IGN quand elle répond.</p></details>
+    <p>Pour chaque activité : plan IGN ou photos aériennes au choix (ou image enregistrée pendant la séance), courbes d’allure, FC et altitude. Le dénivelé est corrigé avec l’altimétrie IGN quand elle répond.</p>
+    <p><b>Puissance</b> : onglet « Puissance » des courbes (en haut de la page) : puissance moyenne de chaque sortie, course/marche ou vélo. Elle est mesurée quand la montre ou un capteur la fournit, sinon estimée (~) d’après l’allure, la pente et votre poids (profil). Le détail d’une activité donne la courbe, la moyenne, le maximum et les W/kg.</p></details>
   <details class="card" open><summary><b>Sauvegarde et mises à jour</b></summary>
     <p id="upd-st" class="mute">Version : vérification…</p><button class="alt" id="upd-chk">Vérifier les mises à jour</button>
     <div style="border:2px solid var(--acc);border-radius:16px;padding:12px;margin:12px 0"><b>Évolutions des versions</b><p class="mute" style="margin:4px 0 8px">Ce que chaque version a apporté, de la plus récente à la plus ancienne (comme le PDF des évolutions).</p><button class="alt" id="evo-open">📋 Voir les évolutions</button></div>
@@ -2104,6 +2105,7 @@ const CHARTS=[
  ["intens","Intensité","Répartition de l’intensité (28 jours)","Idéal : environ 80 % du temps en facile (RPE 1 à 4) et 20 % en séances intenses (RPE 7 et plus)."],
  ["sports","Sports","Répartition par sport (28 jours)","Temps passé dans chaque sport sur les 4 dernières semaines."],
  ["allure","Allure","Allure des sorties course","Plus la courbe monte, plus vous êtes rapide. En trail, l’allure est corrigée du dénivelé (100 m de D+ comptent pour 1 km)."],
+ ["puiss","Puissance","Puissance moyenne des sorties","Puissance moyenne de chaque sortie (en W) : mesurée si votre montre ou un capteur la fournit, sinon estimée (~) d’après l’allure, la pente et votre poids. La courbe compare les sorties du même type (course/marche ou vélo) : à allure et pente égales, une puissance qui baisse signale un meilleur rendement."],
  ["fc","FC","Fréquence cardiaque moyenne","Si la FC baisse à allure égale, votre forme progresse."]
 ];
 const SORDER=["RUN_ROUTE","RUN_TRAIL","RUN_MIXED","WALK","CYCLING","MTB","GRAVEL","TRAINER","HORSE","SWIMMING","OTHER"];
@@ -2243,6 +2245,15 @@ function renderCharts(){
     if(runs.length<2)return empty("Ajoutez au moins deux sorties course avec leur distance.");
     drawLine(runs.map(s=>({x:fmtDate(s.date).slice(0,5),v:(s.sec||s.min*60)/(s.km+(s.dplus||0)/100)})),"#2F6BFF",{invert:true,fmt:fmtP});
     setLegend([{name:"allure en min/km (km-effort si D+)",color:"#2F6BFF"}]);
+  }else if(chartKind==="puiss"){
+    const all=sessions.filter(x=>x.pw>0&&x.date<=today()&&PWSPORTS.includes(x.sport||"RUN_ROUTE"));
+    if(all.length<2)return empty("Il faut au moins deux sorties avec une puissance (estimée ou mesurée) : course, marche ou vélo avec trace ou distance.");
+    const bike=x=>["CYCLING","MTB","GRAVEL"].includes(x.sport),fam=bike(all[all.length-1]),L=all.filter(x=>bike(x)===fam).slice(-15);
+    if(L.length<2)return empty("Il faut au moins deux sorties du même type ("+(fam?"vélo":"course ou marche")+") avec une puissance.");
+    const col=fam?"#FF8A1F":"#2F6BFF",ne=L.filter(x=>x.pwe).length;
+    drawLine(L.map(x=>({x:fmtDate(x.date).slice(0,5),v:x.pw})),col,{fmt:v=>String(Math.round(v))});
+    setLegend([{name:"puissance moyenne (W), "+(fam?"vélo":"course et marche")+(ne?" · "+ne+" sur "+L.length+" estimées (~)":" · mesurées"),color:col}]);
+    const a=L[L.length-1];$("insight").textContent=def[3]+" Dernière sortie : "+(a.pwe?"~":"")+Math.round(a.pw)+" W.";
   }else{
     const hrs=sessions.filter(s=>s.hr>0&&s.date<=today()).slice(-15);
     if(hrs.length<2)return empty("Il faut au moins deux séances avec une fréquence cardiaque.");
