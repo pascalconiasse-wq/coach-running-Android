@@ -7,7 +7,8 @@
    "Parcours GPX : virages et changements de direction mieux détectés (dès 28°, plusieurs échelles), annonce dès 200 m avec bandeau, vibration à 170 m puis rappel à l’approche (40 m).",
    "Carte orientée dans le sens de la course : le sens de déplacement est toujours vers le haut de l’écran, le coureur en bas de l’écran ; fin du tour complet de la carte au passage plein nord ; cap calculé sur au moins 15 m.",
    "Puissance estimée pendant la sortie (course, marche, vélo, VTT, gravel) d’après le poids, la vitesse et la pente : case « Puiss. est. » en direct, moyenne et courbe enregistrées et marquées « estimée ». La puissance mesurée du home trainer garde la priorité.",
-   "Correction : en sortie vélo, l’unité de la case Pente restait « km/h » et celle de la vitesse moyenne « /km » ; chaque case reprend maintenant sa bonne unité."
+   "Correction : en sortie vélo, l’unité de la case Pente restait « km/h » et celle de la vitesse moyenne « /km » ; chaque case reprend maintenant sa bonne unité.",
+   "Détail d’une activité : bouton « Estimer la puissance de cette sortie » pour calculer après coup la puissance estimée (course, marche, vélo, VTT, gravel) d’une sortie déjà enregistrée avec sa trace ; recalculable."
   ]
  },
  {
