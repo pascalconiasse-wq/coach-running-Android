@@ -171,7 +171,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="evolutions.js"></script>
+<script src="evolutions.js"></script><script src="build.js"></script>
 </head>
 <body>
 <header class="hero"><div class="logo" aria-hidden="true">🏃</div><div><h1>Coach Running</h1><div class="sub" id="sub">Votre coach au quotidien</div></div><button id="gear" aria-label="Réglages">⚙</button></header>
@@ -589,7 +589,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
   <details class="card"><summary><b>Problèmes fréquents</b></summary>
     <p>Km ou D+ manquants : autorisez la position « tout le temps » et ne limitez pas la batterie de l’appli. Pas de GPS : sortez, attendez « GPS OK ». Pas de FC : activez la diffusion cardio de la montre. Séance absente après synchro : vérifiez les autorisations Health Connect. SMS qui ne part pas : autorisez les paramètres restreints puis la permission SMS (voir « Séance en direct »).</p>
     <p><b>Autorisations SMS et appels</b> : roue ⚙, rubrique « 🆘 SOS » : une ligne indique ce qui est autorisé ; « Autoriser les SMS » et « Autoriser les appels téléphoniques » ouvrent la fenêtre Android. Android bloque les SMS pour une appli installée à la main : si la fenêtre n’apparaît pas ou est grisée, « Ouvrir les réglages Android de l’appli », puis ⋮ > « Autoriser les paramètres restreints », et revenez dans l’appli.</p>
-    <p><b>Mises à jour</b> : toutes les versions sont signées avec la même clé : installez la nouvelle APK <b>par-dessus</b> l’ancienne, sans désinstaller ; les autorisations et les données sont conservées. (Les versions avant la 1.91 avaient des clés différentes : une dernière désinstallation, après avoir exporté l’historique, est nécessaire pour passer à la 1.91.)</p>
+    <p><b>Mises à jour</b> : toutes les versions sont signées avec la même clé : installez la nouvelle APK <b>par-dessus</b> l’ancienne, sans désinstaller ; une préversion affiche son numéro après la version, par exemple « 1.133 (préversion n°10) » ; les autorisations et les données sont conservées. (Les versions avant la 1.91 avaient des clés différentes : une dernière désinstallation, après avoir exporté l’historique, est nécessaire pour passer à la 1.91.)</p>
     <p><b>Distance ou D+ corrigés à la main</b> : une fois modifiés dans « Historique », ils sont verrouillés et une nouvelle synchronisation de la montre ne les écrase plus. Durées : au-delà d’une heure, elles s’affichent en h:mm:ss.</p></details>
 </section>
 <section id="stats" class="hidden">
@@ -2068,9 +2068,9 @@ const GH_REPO="pascalconiasse-wq/coach-running-Android";
 let updManual=false;
 function showUpd(tag,err){
   const cur=window.AndroidApp&&AndroidApp.version?AndroidApp.version():"",n=v=>parseInt(String(v).split(".").pop(),10)||0,v=String(tag||"").replace(/^v/,"");
-  const st=$("upd-st");
-  if(!v){if(st)st.textContent="Version installée : "+(cur||"?")+" · vérification impossible"+(err?" ("+err+")":"")+".";return}
-  if(st)st.textContent="Version installée : "+cur+" · dernière version : "+v+(n(v)>n(cur)?" → mise à jour disponible.":" · vous êtes à jour.");
+  const st=$("upd-st"),bld=window.BUILD?" ("+window.BUILD+")":"";
+  if(!v){if(st)st.textContent="Version installée : "+((cur||"?")+bld)+" · vérification impossible"+(err?" ("+err+")":"")+".";return}
+  if(st)st.textContent="Version installée : "+cur+bld+" · dernière version : "+v+(n(v)>n(cur)?" → mise à jour disponible.":" · vous êtes à jour.");
   if(n(v)>n(cur)){$("upd-v").textContent=v+" (installée : "+cur+")";$("upd").classList.remove("hidden")}else $("upd").classList.add("hidden");
 }
 window.onLatest=showUpd;
