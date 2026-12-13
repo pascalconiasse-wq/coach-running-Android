@@ -1440,7 +1440,7 @@ function lrBox(date,after){
   return d;
 }
 /* Puissance estimée (modèle) : course et marche = coût énergétique de Minetti × masse × vitesse × rendement 0,25 ; vélo = résistances (pente, roulement, air) */
-function estPower(sport,v,gr){
+function estPower(sport,v,gr){sport=sport||"RUN_ROUTE";
   const m=+(profile&&profile.weight)||70;if(!(v>0.3))return null;
   const i=Math.max(-.45,Math.min(.45,gr/100));
   if(sport==="RUN_ROUTE"||sport==="RUN_TRAIL"||sport==="RUN_MIXED"){
@@ -2954,7 +2954,7 @@ $("d-sel").onchange=e=>{detailId=e.target.value;renderDetail()};
 const PWSPORTS=["RUN_ROUTE","RUN_TRAIL","RUN_MIXED","WALK","CYCLING","MTB","GRAVEL"];
 function applyEstPower(id,noSave){
   const s=sessions.find(x=>x.id===id),pts=traces[id];
-  if(!s||!pts||pts.length<10||!PWSPORTS.includes(s.sport))return false;
+  if(!s||!pts||pts.length<10||!PWSPORTS.includes(s.sport||"RUN_ROUTE"))return false;
   const ms=speedSeries(pts,isPace(s));let e=null,sum=0,tot=0,prev=null,k=0;
   for(let i=0;i<pts.length;i++){
     const p=pts[i];let gr=0;
@@ -2968,7 +2968,7 @@ function applyEstPower(id,noSave){
   s.pw=Math.round(sum/tot);s.pwe=1;s.pwW=+(profile&&profile.weight)||70;if(!noSave){persist();persistT()}return true;
 }
 /* La puissance est toujours estimée ; une puissance mesurée (capteur, home trainer, import) la remplace et n'est jamais écrasée */
-function estNeeded(s){return PWSPORTS.includes(s.sport)&&traces[s.id]&&(!s.pw||(s.pwe&&s.pwW!==(+(profile&&profile.weight)||70)))}
+function estNeeded(s){return PWSPORTS.includes(s.sport||"RUN_ROUTE")&&traces[s.id]&&(!s.pw||(s.pwe&&s.pwW!==(+(profile&&profile.weight)||70)))}
 /* Sortie sans trace : estimation à partir de la distance, de la durée et du D+ (moitié montée, moitié descente, pente moyenne) */
 function estSimple(s){
   const w=+(profile&&profile.weight)||70,t=s.sec>0?s.sec:(s.min||0)*60;
@@ -2980,7 +2980,7 @@ function estSimple(s){
 function autoEst(){
   let ch=false;const w=+(profile&&profile.weight)||70;
   sessions.forEach(s=>{
-    if(!PWSPORTS.includes(s.sport))return;
+    if(!PWSPORTS.includes(s.sport||"RUN_ROUTE"))return;
     if(traces[s.id]){if(estNeeded(s)&&applyEstPower(s.id,true))ch=true}
     else if((!s.pw||(s.pwe&&s.pwW!==w))&&estSimple(s))ch=true;
   });

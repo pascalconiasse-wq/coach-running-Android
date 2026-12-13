@@ -10,7 +10,7 @@
    "Correction : en sortie vélo, l’unité de la case Pente restait « km/h » et celle de la vitesse moyenne « /km » ; chaque case reprend maintenant sa bonne unité.",
    "Résumé du Détail d’une activité : puissance moyenne, puissance maximale (sur 5 mesures) et puissance moyenne par kg, avec « (est.) » quand la puissance est estimée.",
    "Puissance toujours estimée automatiquement pour toutes les sorties de course, marche, vélo, VTT et gravel, y compris les sorties passées : avec trace (courbe et résumé) ou sans trace (moyenne approximative d’après distance, durée et D+) ; une puissance mesurée (capteur, home trainer, import, saisie) la remplace et n’est jamais écrasée ; recalcul automatique si le poids change.",
-   "Puissance estimée : calcul relancé aussi à l’ouverture de l’Historique et des Courbes, pour inclure les sorties arrivées après le démarrage (synchro de la montre)."
+   "Puissance estimée : calcul relancé aussi à l’ouverture de l’Historique et des Courbes, pour inclure les sorties arrivées après le démarrage (synchro de la montre). Les sorties sans type enregistré (anciennes sorties, importées) sont maintenant traitées comme de la course et reçoivent aussi une puissance estimée."
   ]
  },
  {
