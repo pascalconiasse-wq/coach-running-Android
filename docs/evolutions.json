@@ -11,7 +11,8 @@
    "Résumé du Détail d’une activité : puissance moyenne, puissance maximale (sur 5 mesures) et puissance moyenne par kg, avec « (est.) » quand la puissance est estimée.",
    "Puissance toujours estimée automatiquement pour toutes les sorties de course, marche, vélo, VTT et gravel, y compris les sorties passées : avec trace (courbe et résumé) ou sans trace (moyenne approximative d’après distance, durée et D+) ; une puissance mesurée (capteur, home trainer, import, saisie) la remplace et n’est jamais écrasée ; recalcul automatique si le poids change.",
    "Puissance estimée : calcul relancé aussi à l’ouverture de l’Historique et des Courbes, pour inclure les sorties arrivées après le démarrage (synchro de la montre). Les sorties sans type enregistré (anciennes sorties, importées) sont maintenant traitées comme de la course et reçoivent aussi une puissance estimée.",
-   "Roue ⚙ › Sauvegarde et mises à jour : une préversion affiche maintenant son numéro après la version (par exemple « 1.133 (préversion n°10) »), pour savoir laquelle est installée."
+   "Roue ⚙ › Sauvegarde et mises à jour : une préversion affiche maintenant son numéro après la version (par exemple « 1.133 (préversion n°10) »), pour savoir laquelle est installée.",
+   "Détail d’une activité : si la puissance moyenne est connue sans courbe de puissance (valeur de la montre, saisie manuelle), elle s’affiche quand même dans le résumé ; si elle ne peut pas être calculée, la case « Puissance » indique pourquoi."
   ]
  },
  {

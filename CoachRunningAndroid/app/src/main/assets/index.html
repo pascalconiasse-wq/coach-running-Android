@@ -3049,7 +3049,9 @@ function detailSummary(s,pts,run){
      const t=s.pwe?"~":"";
      box.push(["Puiss. moy."+(s.pwe?" (est.)":""),avg?t+Math.round(avg)+" W":"--"],["Puiss. max"+(s.pwe?" (est.)":""),mx?t+Math.round(mx)+" W":"--"]);
      const w=+(profile&&profile.weight);if(w>0&&avg)box.push(["Puiss. moy. / kg",t+(avg/w).toFixed(2).replace(".",",")+" W/kg"]);
-   }}
+   }else if(s.pw>0){box.push(["Puiss. moy."+(s.pwe?" (est.)":""),(s.pwe?"~":"")+Math.round(s.pw)+" W"])}
+   else if(PWSPORTS.includes(s.sport||"RUN_ROUTE")){box.push(["Puissance","non calculée ("+pts.length+" points, "+Math.round(last[0])+" s)"])}
+  }
   $("d-sum").innerHTML="";
   box.forEach(b=>{const d=document.createElement("div"),x=document.createElement("b"),y=document.createElement("span");x.textContent=b[1];y.textContent=b[0];d.append(x,y);$("d-sum").appendChild(d)});
 }
