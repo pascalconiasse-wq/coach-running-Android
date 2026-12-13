@@ -2952,7 +2952,7 @@ function renderDetailSel(){
 $("d-sel").onchange=e=>{detailId=e.target.value;renderDetail()};
 /* Estimation de la puissance d'une sortie déjà enregistrée (trace avec distance et altitude) */
 const PWSPORTS=["RUN_ROUTE","RUN_TRAIL","RUN_MIXED","WALK","CYCLING","MTB","GRAVEL"];
-function applyEstPower(id,noSave){
+function applyEstPower(id,noSave,keep){
   const s=sessions.find(x=>x.id===id),pts=traces[id];
   if(!s||!pts||pts.length<10||!PWSPORTS.includes(s.sport||"RUN_ROUTE"))return false;
   const ms=speedSeries(pts,isPace(s));let e=null,sum=0,tot=0,prev=null,k=0;
@@ -2965,8 +2965,11 @@ function applyEstPower(id,noSave){
     const a=dt>0?1-Math.exp(-dt/10):1;e=e==null?raw:e+(raw-e)*a;p[7]=Math.round(e);sum+=e*dt;tot+=dt;
   }
   if(tot<60)return false;
+  if(keep){s.pwc=1;if(!noSave)persistT();return true}
   s.pw=Math.round(sum/tot);s.pwe=1;s.pwW=+(profile&&profile.weight)||70;if(!noSave){persist();persistT()}return true;
 }
+/* puissance mesurée (montre, saisie) sans courbe : on estime seulement la courbe, la moyenne mesurée est conservée */
+function curveNeeded(s){const t=traces[s.id];return PWSPORTS.includes(s.sport||"RUN_ROUTE")&&t&&s.pw>0&&!s.pwe&&!t.some(p=>p[7]!=null)}
 /* La puissance est toujours estimée ; une puissance mesurée (capteur, home trainer, import) la remplace et n'est jamais écrasée */
 function estNeeded(s){return PWSPORTS.includes(s.sport||"RUN_ROUTE")&&traces[s.id]&&(!s.pw||(s.pwe&&s.pwW!==(+(profile&&profile.weight)||70)))}
 /* Sortie sans trace : estimation à partir de la distance, de la durée et du D+ (moitié montée, moitié descente, pente moyenne) */
@@ -2981,7 +2984,7 @@ function autoEst(){
   let ch=false;const w=+(profile&&profile.weight)||70;
   sessions.forEach(s=>{
     if(!PWSPORTS.includes(s.sport||"RUN_ROUTE"))return;
-    if(traces[s.id]){if(estNeeded(s)&&applyEstPower(s.id,true))ch=true}
+    if(traces[s.id]){if(estNeeded(s)){if(applyEstPower(s.id,true))ch=true}else if(curveNeeded(s)&&applyEstPower(s.id,true,true))ch=true}
     else if((!s.pw||(s.pwe&&s.pwW!==w))&&estSimple(s))ch=true;
   });
   if(ch){persist();persistT()}return ch;
@@ -2993,7 +2996,7 @@ function renderDetail(){
   const sn=$("d-snap");if(maps[detailId]){sn.src=maps[detailId];sn.classList.remove("hidden")}else{sn.classList.add("hidden");sn.removeAttribute("src")}
   const run=isPace(s),n=pts.length;
   $("d-info").textContent=[fmtDate(s.date),durText(s),s.km?dec(s.km)+" km":"",s.dplus?"+"+s.dplus+" m":"",s.hr?s.hr+" bpm":""].filter(Boolean).join(" · ");
-  if(estNeeded(s)){applyEstPower(detailId)}
+  if(estNeeded(s)){applyEstPower(detailId)}else if(curveNeeded(s)){applyEstPower(detailId,false,true)}
   const X=pts.map(p=>(p[1]/1000).toFixed(1));
   const line=(id,vals,color,o)=>{
     const a=vals.map((v,i)=>({x:X[i],v:v})).filter(p=>p.v!=null&&isFinite(p.v)),c=$(id),ok=a.length>=2;
@@ -3047,7 +3050,7 @@ function detailSummary(s,pts,run){
      let sm=0,dt=0;for(let i=1;i<pts.length;i++){const v=pts[i][7];if(v==null)continue;const d=Math.min(30,Math.max(0,pts[i][0]-pts[i-1][0]));sm+=v*d;dt+=d}
      const avg=s.pw||(dt>0?Math.round(sm/dt):0),k=5;let mx=0;for(let i=0;i+k<=pw.length;i++){const m=pw.slice(i,i+k).reduce((a,b)=>a+b,0)/k;if(m>mx)mx=m}
      const t=s.pwe?"~":"";
-     box.push(["Puiss. moy."+(s.pwe?" (est.)":""),avg?t+Math.round(avg)+" W":"--"],["Puiss. max"+(s.pwe?" (est.)":""),mx?t+Math.round(mx)+" W":"--"]);
+     box.push(["Puiss. moy."+(s.pwe?" (est.)":""),avg?t+Math.round(avg)+" W":"--"],["Puiss. max"+(s.pwe||s.pwc?" (est.)":""),mx?t+Math.round(mx)+" W":"--"]);
      const w=+(profile&&profile.weight);if(w>0&&avg)box.push(["Puiss. moy. / kg",t+(avg/w).toFixed(2).replace(".",",")+" W/kg"]);
    }else if(s.pw>0){box.push(["Puiss. moy."+(s.pwe?" (est.)":""),(s.pwe?"~":"")+Math.round(s.pw)+" W"])}
    else if(PWSPORTS.includes(s.sport||"RUN_ROUTE")){box.push(["Puissance","non calculée ("+pts.length+" points, "+Math.round(last[0])+" s)"])}
