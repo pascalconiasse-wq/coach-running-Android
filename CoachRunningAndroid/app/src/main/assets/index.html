@@ -573,7 +573,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p><b>Pente</b> : pendant la sortie, la case « Pente » affiche le pourcentage de pente sur les 50 derniers mètres environ (+ en montée, − en descente ; orange au-delà de +8 %, bleu en dessous de −8 %). Elle vient de l’altitude du GPS, lissée : elle réagit avec un peu de retard et reste approximative. « -- » tant que 30 m n’ont pas été parcourus ou sans altitude.</p>
     <p><b>Jours de repos</b> : quand vous avez enregistré une activité un jour prévu en repos, le planning de la semaine et le Programme affichent l’activité faite (✅) à la place de « Repos ».</p>
     <p><b>Puissance estimée</b> : sans capteur de puissance, la case « Puiss. est. » affiche une estimation en watts pendant la sortie, calculée avec votre poids (Profil), la vitesse et la pente. Course et marche : modèle de coût énergétique de Minetti (rendement 0,25), à comparer entre vos sorties plutôt qu’à un capteur du type Stryd. Vélo, VTT, gravel : résistances de pente, de roulement et de l’air (vélo 9 kg, VTT 13 kg, position moyenne). Home trainer : puissance réelle du trainer. Elle n’apparaît que si le type d’activité choisi est Course, Trail, Course mixte, Marche, Vélo route, VTT ou Gravel, et à partir de quelques secondes de mouvement GPS. La moyenne est enregistrée avec « ~ » et « (estimée) » dans l’Historique, et la courbe de puissance apparaît dans Détail d’une activité.</p>
-    <p><b>Puissance toujours estimée</b> : chaque sortie avec trace (course, marche, vélo, VTT, gravel) reçoit automatiquement une puissance estimée, y compris les sorties passées, sans bouton à toucher : courbe et résumé dans Détail d’une activité, moyenne dans l’Historique (« (estimée) »). Si un capteur de puissance a mesuré la sortie (home trainer, import d’un fichier avec puissance), la puissance mesurée est utilisée à la place et n’est jamais remplacée. Quand vous changez votre poids, les estimations se recalculent à l’ouverture de l’appli.</p>
+    <p><b>Puissance toujours estimée</b> : chaque sortie de course, marche, vélo, VTT ou gravel reçoit automatiquement une puissance estimée, y compris les sorties passées, sans bouton à toucher. Avec une trace : courbe et résumé dans Détail d’une activité. Sans trace (saisie à la main, import sans GPS) : une moyenne approximative calculée avec la distance, la durée et le D+ (D+ réparti en montée et descente). Dans les deux cas, la moyenne est dans l’Historique (« (estimée) »). Si un capteur de puissance a mesuré la sortie (home trainer, import avec puissance) ou si vous avez saisi la puissance, cette valeur est utilisée et n’est jamais remplacée. Quand vous changez votre poids, les estimations se recalculent à l’ouverture de l’appli.</p>
     <p><b>Résumé de l’activité</b> : le résumé du Détail d’une activité affiche aussi la puissance moyenne, la puissance maximale (moyenne sur 5 mesures, pour ne pas compter un pic isolé) et la puissance moyenne par kg, quand la sortie a une courbe de puissance. « (est.) » et « ~ » indiquent une puissance estimée.</p>
     <p><b>Puissance moyenne</b> : dans le formulaire « Ajouter une activité » (ou « Modifier »), le champ facultatif « Puissance moyenne (W) » enregistre la puissance de la séance (vélo, home trainer). En modification, la durée peut être corrigée librement (le contrôle anti-doublon ne s’applique qu’aux nouvelles activités) et les messages d’erreur s’affichent juste au-dessus du bouton. Elle s’affiche dans l’Historique avec la FC et la cadence. Même principe pour la « Vitesse moyenne (km/h) » : si vous ne renseignez pas la distance, elle est calculée à partir de la vitesse et de la durée.</p>
     <p><b>Compteur Bryton</b> : Bryton Active n’écrit pas dans Health Connect. Deux solutions : (1) Bryton Active → Strava (synchro automatique) puis Strava → Health Connect (durée, distance, calories) ; (2) dans Bryton Active ouvrir la sortie, exporter le fichier .fit ou .gpx et l’importer ici avec « Choisir un ou plusieurs fichiers » (trace GPS, FC et D+ complets).</p>
@@ -2967,7 +2967,23 @@ function applyEstPower(id,noSave){
 }
 /* La puissance est toujours estimée ; une puissance mesurée (capteur, home trainer, import) la remplace et n'est jamais écrasée */
 function estNeeded(s){return PWSPORTS.includes(s.sport)&&traces[s.id]&&(!s.pw||(s.pwe&&s.pwW!==(+(profile&&profile.weight)||70)))}
-function autoEst(){let ch=false;sessions.forEach(s=>{if(estNeeded(s)&&applyEstPower(s.id,true))ch=true});if(ch){persist();persistT()}return ch}
+/* Sortie sans trace : estimation à partir de la distance, de la durée et du D+ (moitié montée, moitié descente, pente moyenne) */
+function estSimple(s){
+  const w=+(profile&&profile.weight)||70,t=s.sec>0?s.sec:(s.min||0)*60;
+  if(!(s.km>0)||!(t>=300))return false;
+  const v=s.km*1000/t,g=Math.min(25,(s.dplus||0)/(s.km*5)),a=estPower(s.sport,v,g),b=estPower(s.sport,v,-g);
+  if(a==null||b==null)return false;
+  s.pw=Math.round((a+b)/2);s.pwe=1;s.pwW=w;return true;
+}
+function autoEst(){
+  let ch=false;const w=+(profile&&profile.weight)||70;
+  sessions.forEach(s=>{
+    if(!PWSPORTS.includes(s.sport))return;
+    if(traces[s.id]){if(estNeeded(s)&&applyEstPower(s.id,true))ch=true}
+    else if((!s.pw||(s.pwe&&s.pwW!==w))&&estSimple(s))ch=true;
+  });
+  if(ch){persist();persistT()}return ch;
+}
 function renderDetail(){
   const s=sessions.find(x=>x.id===detailId),pts=traces[detailId];
   if(!s||!pts)return;
