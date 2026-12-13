@@ -2252,6 +2252,7 @@ function renderCharts(){
 }
 if(window.addEventListener)window.addEventListener("resize",()=>{if(!$("stats").classList.contains("hidden"))renderCharts()});
 function renderStats(){
+  try{autoEst()}catch(e){}
   renderCharts();renderDetailSel();
 }
 const BKEYS=["coach_route","coach_routeon","coach_lrroutes","coach_tracemode","coach_yearmode"];
@@ -2898,6 +2899,7 @@ function renderYear(){
   const sp=document.createElement("p");sp.className="mute";sp.textContent=actFilter?(actFilter==="CAP"?"CAP (route, trail et mixte)":SPORTS[actFilter])+" uniquement (filtre ci-dessus).":"Tous types d’activité confondus ; choisissez un type avec les filtres pour le détail par sport.";box.appendChild(sp);
 }
 function renderActs(){
+  try{autoEst()}catch(e){}
   const box=$("a-list");box.innerHTML="";renderFilt();renderYear();
   if(!sessions.length){const p=document.createElement("p");p.className="mute";p.textContent="Aucune activité pour le moment.";box.appendChild(p);return}
   const MONTHS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
