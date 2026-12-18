@@ -3148,6 +3148,7 @@ window.onHealthData=json=>{
   persist();persistT();
   try{localStorage.setItem(HKEY,String(Date.now()))}catch(e){}
   hmsg(recu+" séance(s) lue(s) dans Health Connect"+(recu?" (dernières : "+dates+")":"")+" → "+added+" ajoutée(s), "+dup+" doublon(s) ignoré(s)"+(enr?", "+enr+" complétée(s) par la montre":"")+(court?", "+court+" trop courte(s)":"")+(err?", "+err+" erreur(s) : "+lastErr:"")+".");
+  try{const dg=list.slice(-3).map(h=>iso(new Date(h.ts)).slice(5)+" : D+ reçu "+Math.round(h.gain||0)+" m, puissance "+(h.pwAvg>0?Math.round(h.pwAvg)+" W":"non fournie")).join(" · ");if(dg)hmsg(($("h-msg")?$("h-msg").textContent:"")+" Reçu de Health Connect — "+dg+".")}catch(e){}
   if(!$("acts").classList.contains("hidden"))renderActs();
   backfillDplus();
 };
