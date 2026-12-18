@@ -582,7 +582,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
   <details class="card"><summary><b>Courbes et détail</b></summary>
     <p><b>Partager une trace</b> : dans le détail d’une sortie, « 📤 Partager la trace (GPX) » ouvre la fenêtre de partage Android (messagerie, mail, Drive…) pour envoyer le fichier GPX à quelqu’un. Il faut que la sortie ait une trace GPS.</p>
     <p>Pour chaque activité : plan IGN ou photos aériennes au choix (ou image enregistrée pendant la séance), courbes d’allure, FC et altitude. Le dénivelé est corrigé avec l’altimétrie IGN quand elle répond.</p>
-    <p><b>Puissance</b> : onglet « Puissance » des courbes (en haut de la page) : puissance moyenne de chaque sortie, course/marche ou vélo. Elle est mesurée quand la montre ou un capteur la fournit, sinon estimée (~) d’après l’allure, la pente et votre poids (profil). Le détail d’une activité donne la courbe, la moyenne, le maximum et les W/kg.</p></details>
+    <p><b>Puissance</b> : onglet « Puissance » des courbes (en haut de la page) : puissance moyenne de chaque sortie, course/marche ou vélo. Elle est mesurée quand la montre ou un capteur la fournit, sinon estimée (~) d’après l’allure, la pente et votre poids (profil). Le détail d’une activité donne la courbe, la moyenne, le maximum et les W/kg. À la synchronisation, la puissance et le D+ de la montre sont repris en priorité (Android demande une fois l’autorisation « Puissance » de Health Connect) ; l’estimation et la correction IGN ne servent que s’ils manquent. Si votre montre n’écrit pas la puissance dans Health Connect, l’appli garde l’estimation.</p></details>
   <details class="card" open><summary><b>Sauvegarde et mises à jour</b></summary>
     <p id="upd-st" class="mute">Version : vérification…</p><button class="alt" id="upd-chk">Vérifier les mises à jour</button>
     <div style="border:2px solid var(--acc);border-radius:16px;padding:12px;margin:12px 0"><b>Évolutions des versions</b><p class="mute" style="margin:4px 0 8px">Ce que chaque version a apporté, de la plus récente à la plus ancienne (comme le PDF des évolutions).</p><button class="alt" id="evo-open">📋 Voir les évolutions</button></div>
@@ -2058,7 +2058,7 @@ async function ignAlti(id){
     const sm=z.map((_,i)=>{let a=0,c=0;for(let k=Math.max(0,i-2);k<=Math.min(z.length-1,i+2);k++){a+=z[k];c++}return a/c});
     ix.forEach((pi,k)=>{pts[pi][2]=Math.round(sm[k]*10)/10});
     const s=sessions.find(x=>x.id===id);
-    if(s){s.dplus=gainOf(sm);persist()}
+    if(s){if(!s.dw&&!(s.lock&&s.lock.dplus))s.dplus=gainOf(sm);persist()}
     persistT();
     if(!$("stats").classList.contains("hidden"))renderStats();
   }catch(e){/* hors ligne : on garde l'altitude GPS */}
@@ -2715,7 +2715,8 @@ function mergeDup(ex,rec,pts){
   if(rec.hr>0&&rec.hr!==ex.hr){ex.hr=rec.hr;ch=true}
   const lk=ex.lock||{};
   if(rec.km>0&&!lk.km&&Math.abs((ex.km||0)-rec.km)>0.05){ex.km=rec.km;ch=true}
-  if(rec.dplus>0&&!lk.dplus&&rec.dplus!==ex.dplus){ex.dplus=rec.dplus;ch=true}
+  if(rec.dplus>0&&!lk.dplus&&(rec.dplus!==ex.dplus||!ex.dw)){ex.dplus=rec.dplus;ex.dw=1;ch=true}
+  if(rec.pw>0&&(!ex.pw||ex.pwe||ex.pw!==rec.pw)){ex.pw=rec.pw;delete ex.pwe;delete ex.pwW;if(traces[ex.id]&&traces[ex.id].some(p=>p[7]!=null))ex.pwc=1;ch=true}
   if(rec.sec>0&&!lk.sec&&rec.sec!==ex.sec&&Math.abs(rec.sec-(ex.sec||0))<=Math.max(120,rec.sec*0.1)){ex.sec=rec.sec;ex.min=rec.min;ch=true}
   if(rec.kcal>0&&rec.hr>0&&ex.kcal!==rec.kcal){ex.kcal=rec.kcal;ch=true}
   if(pts){
@@ -3138,6 +3139,7 @@ window.onHealthData=json=>{
     const sec=Math.round(h.sec||0);if(!(sec>=30)){court++;return}
     const r={sport:h.sport||"OTHER",date:iso(new Date(h.ts)),sec:sec,min:Math.max(1,Math.round(sec/60)),ts:h.ts,hr:h.hrAvg||0,km:(h.m||0)/1000,dplus:Math.round(h.gain||0),pts:h.route&&h.route.length>2?mkTraceH(h):(h.dS&&h.dS.length>2?mkTraceN(h):null)};
     const rec=recFromImport(r);rec.id=uid();
+    if(rec.dplus>0)rec.dw=1;if(h.pwAvg>0)rec.pw=Math.round(h.pwAvg);
     const dd=isDup(rec,null);
     if(dd){if(mergeDup(dd,rec,r.pts))enr++;else dup++;return}
     sessions.push(rec);if(r.pts)traces[rec.id]=r.pts;added++;

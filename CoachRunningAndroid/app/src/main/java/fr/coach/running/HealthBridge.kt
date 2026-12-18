@@ -11,6 +11,7 @@ import androidx.health.connect.client.records.ExerciseRoute
 import androidx.health.connect.client.records.ExerciseRouteResult
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.PowerRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -39,6 +40,8 @@ class HealthBridge(
         HealthPermission.getReadPermission(ElevationGainedRecord::class)
     )
     private val routesPermission = "android.permission.health.READ_EXERCISE_ROUTES"
+    private val powerPermission = HealthPermission.getReadPermission(PowerRecord::class)
+    private val prefs get() = act.getSharedPreferences("coach_health", android.content.Context.MODE_PRIVATE)
 
     @JavascriptInterface
     fun sync(sinceMs: Long) {
@@ -53,7 +56,13 @@ class HealthBridge(
                     else -> {
                         val granted = HealthConnectClient.getOrCreate(act)
                             .permissionController.getGrantedPermissions()
-                        if (granted.containsAll(required)) read()
+                        if (granted.containsAll(required)) {
+                            // Puissance (optionnelle) : on la demande une seule fois, avec le parcours.
+                            if (powerPermission !in granted && !prefs.getBoolean("powAsked", false)) {
+                                prefs.edit().putBoolean("powAsked", true).apply()
+                                act.runOnUiThread { ask(required + routesPermission + powerPermission) }
+                            } else read()
+                        }
                         else act.runOnUiThread { ask(required + routesPermission) }
                     }
                 }
@@ -109,6 +118,12 @@ class HealthBridge(
                 }
                 o.put("gain", gain)
                 o.put("hrAvg", agg[HeartRateRecord.BPM_AVG] ?: 0L)
+                // Puissance moyenne enregistrée par la montre ou le compteur (si Health Connect la fournit et si l'accès est accordé).
+                try {
+                    val pw = c.readRecords(ReadRecordsRequest(PowerRecord::class, tr)).records
+                        .flatMap { it.samples }.map { it.power.inWatts }.filter { it > 0 }
+                    if (pw.size >= 3) o.put("pwAvg", pw.average())
+                } catch (e: Exception) { }
                 // Parcours : disponible seulement si l'appli de la montre l'écrit et si l'accès est accordé.
                 val route = (s.exerciseRouteResult as? ExerciseRouteResult.Data)?.exerciseRoute?.route
                 if (route != null && route.size > 2) {
