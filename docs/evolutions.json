@@ -16,7 +16,8 @@
    "Puissance mesurée par la montre sans courbe : la moyenne de la montre est conservée et la courbe de puissance est estimée à partir de l’allure et de la pente (puissance max marquée « est. »).",
    "Courbes : nouvel onglet « Puissance » (puissance moyenne de chaque sortie, mesurée ou estimée), comme les courbes de FC, de charge ou d’activité.",
    "Synchronisation Health Connect : la puissance moyenne et le D+ donnés par la montre sont repris en priorité (autorisation « Puissance » demandée une fois) ; la correction d’altitude IGN ne remplace plus le D+ de la montre ni un D+ saisi à la main, et l’estimation de puissance ne sert que si la montre n’en fournit pas.",
-   "Synchronisation Health Connect : le message de fin indique, pour les 3 dernières sorties, le D+ et la puissance reçus de la montre, pour comprendre d’où viennent les valeurs affichées."
+   "Synchronisation Health Connect : le message de fin indique, pour les 3 dernières sorties, le D+ et la puissance reçus de la montre, pour comprendre d’où viennent les valeurs affichées.",
+   "D+ de la montre : quand Health Connect ne le fournit pas (COROS), il est calculé sur l’altitude du parcours de la montre, à pleine résolution, au lieu de la correction IGN. L’import d’un fichier .fit reprend aussi la puissance moyenne et le D+ enregistrés par la montre."
   ]
  },
  {

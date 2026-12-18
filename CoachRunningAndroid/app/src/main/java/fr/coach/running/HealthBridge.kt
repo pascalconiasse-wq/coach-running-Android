@@ -128,6 +128,9 @@ class HealthBridge(
                 val route = (s.exerciseRouteResult as? ExerciseRouteResult.Data)?.exerciseRoute?.route
                 if (route != null && route.size > 2) {
                     o.put("route", routeJson(route))
+                    // D+ de la montre : Health Connect ne le fournit pas toujours ; on le calcule sur l'altitude du parcours, à pleine résolution.
+                    val g = routeGain(route)
+                    if (g > 0) o.put("gainR", g)
                     o.put("hrS", hrJson(c, tr))
                 } else {
                     // Pas de parcours GPS : on récupère au moins la distance cumulée et la FC pour tracer les courbes.
@@ -171,6 +174,22 @@ class HealthBridge(
                 .put(l[i].longitude)
                 .put(l[i].altitude?.inMeters ?: JSONObject.NULL)
         }
+
+    private fun routeGain(l: List<ExerciseRoute.Location>): Double {
+        val z = l.mapNotNull { it.altitude?.inMeters }
+        if (z.size < 10) return 0.0
+        val sm = z.indices.map { i ->
+            var a = 0.0; var n = 0
+            for (k in maxOf(0, i - 2)..minOf(z.size - 1, i + 2)) { a += z[k]; n++ }
+            a / n
+        }
+        var gain = 0.0; var base = sm[0]
+        for (e in sm) {
+            if (e > base + 3) { gain += e - base; base = e }
+            else if (e < base) base = e
+        }
+        return gain
+    }
 
     /** Garde environ 300 points au maximum, répartis sur toute la sortie. */
     private fun thin(n: Int, f: (Int) -> JSONArray): JSONArray {

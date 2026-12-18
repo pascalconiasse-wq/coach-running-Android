@@ -582,7 +582,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
   <details class="card"><summary><b>Courbes et détail</b></summary>
     <p><b>Partager une trace</b> : dans le détail d’une sortie, « 📤 Partager la trace (GPX) » ouvre la fenêtre de partage Android (messagerie, mail, Drive…) pour envoyer le fichier GPX à quelqu’un. Il faut que la sortie ait une trace GPS.</p>
     <p>Pour chaque activité : plan IGN ou photos aériennes au choix (ou image enregistrée pendant la séance), courbes d’allure, FC et altitude. Le dénivelé est corrigé avec l’altimétrie IGN quand elle répond.</p>
-    <p><b>Puissance</b> : onglet « Puissance » des courbes (en haut de la page) : puissance moyenne de chaque sortie, course/marche ou vélo. Elle est mesurée quand la montre ou un capteur la fournit, sinon estimée (~) d’après l’allure, la pente et votre poids (profil). Le détail d’une activité donne la courbe, la moyenne, le maximum et les W/kg. À la synchronisation, la puissance et le D+ de la montre sont repris en priorité (Android demande une fois l’autorisation « Puissance » de Health Connect) ; l’estimation et la correction IGN ne servent que s’ils manquent. Si votre montre n’écrit pas la puissance dans Health Connect, l’appli garde l’estimation.</p></details>
+    <p><b>Puissance</b> : onglet « Puissance » des courbes (en haut de la page) : puissance moyenne de chaque sortie, course/marche ou vélo. Elle est mesurée quand la montre ou un capteur la fournit, sinon estimée (~) d’après l’allure, la pente et votre poids (profil). Le détail d’une activité donne la courbe, la moyenne, le maximum et les W/kg. À la synchronisation, la puissance et le D+ de la montre sont repris en priorité (Android demande une fois l’autorisation « Puissance » de Health Connect) ; l’estimation et la correction IGN ne servent que s’ils manquent. Si Health Connect ne donne pas le D+, il est calculé sur l’altitude du parcours de la montre ; l’import d’un fichier .fit exporté de l’appli COROS (bouton d’import de l’Historique) reprend le D+ et la puissance moyenne enregistrés par la montre. Si votre montre n’écrit pas la puissance dans Health Connect, l’appli garde l’estimation.</p></details>
   <details class="card" open><summary><b>Sauvegarde et mises à jour</b></summary>
     <p id="upd-st" class="mute">Version : vérification…</p><button class="alt" id="upd-chk">Vérifier les mises à jour</button>
     <div style="border:2px solid var(--acc);border-radius:16px;padding:12px;margin:12px 0"><b>Évolutions des versions</b><p class="mute" style="margin:4px 0 8px">Ce que chaque version a apporté, de la plus récente à la plus ancienne (comme le PDF des évolutions).</p><button class="alt" id="evo-open">📋 Voir les évolutions</button></div>
@@ -2696,7 +2696,7 @@ function parseFIT(buf){
     ts:ok(ses[2],4294967295)?(ses[2]+631065600)*1000:0,
     hr:ok(ses[16],255)?ses[16]:0,
     km:ok(ses[9],4294967295)?ses[9]/100000:0,
-    dplus:ok(ses[22],65535)?ses[22]:0,pts:mkTrace(fr)};
+    dplus:ok(ses[22],65535)?ses[22]:0,pw:ok(ses[20],65535)&&ses[20]>0?ses[20]:0,pts:mkTrace(fr)};
 }
 
 /* Activités */
@@ -2771,7 +2771,8 @@ function recFromImport(r){
   const sec=r.sec||r.min*60,min=Math.max(1,Math.round(sec/60));
   const rec={date:r.date,sport:r.sport,min:min,sec:sec,rpe:rpe,hr:r.hr||0,kcal:kcalFor(min,rpe,run&&r.km>0?r.km/(min/60):0,r.sport)};
   if(r.km>0)rec.km=Math.round(r.km*10)/10;
-  if(r.dplus>0)rec.dplus=r.dplus;
+  if(r.dplus>0){rec.dplus=r.dplus;rec.dw=1}
+  if(r.pw>0)rec.pw=Math.round(r.pw);
   if(r.ts)rec.ts=r.ts;
   return rec;
 }
@@ -3137,7 +3138,7 @@ window.onHealthData=json=>{
   const recu=list.length,dates=list.map(h=>iso(new Date(h.ts))).slice(-4).join(", ");
   list.forEach(h=>{try{
     const sec=Math.round(h.sec||0);if(!(sec>=30)){court++;return}
-    const r={sport:h.sport||"OTHER",date:iso(new Date(h.ts)),sec:sec,min:Math.max(1,Math.round(sec/60)),ts:h.ts,hr:h.hrAvg||0,km:(h.m||0)/1000,dplus:Math.round(h.gain||0),pts:h.route&&h.route.length>2?mkTraceH(h):(h.dS&&h.dS.length>2?mkTraceN(h):null)};
+    const r={sport:h.sport||"OTHER",date:iso(new Date(h.ts)),sec:sec,min:Math.max(1,Math.round(sec/60)),ts:h.ts,hr:h.hrAvg||0,km:(h.m||0)/1000,dplus:Math.round(h.gain>0?h.gain:(h.gainR||0)),pts:h.route&&h.route.length>2?mkTraceH(h):(h.dS&&h.dS.length>2?mkTraceN(h):null)};
     const rec=recFromImport(r);rec.id=uid();
     if(rec.dplus>0)rec.dw=1;if(h.pwAvg>0)rec.pw=Math.round(h.pwAvg);
     const dd=isDup(rec,null);
@@ -3148,7 +3149,7 @@ window.onHealthData=json=>{
   persist();persistT();
   try{localStorage.setItem(HKEY,String(Date.now()))}catch(e){}
   hmsg(recu+" séance(s) lue(s) dans Health Connect"+(recu?" (dernières : "+dates+")":"")+" → "+added+" ajoutée(s), "+dup+" doublon(s) ignoré(s)"+(enr?", "+enr+" complétée(s) par la montre":"")+(court?", "+court+" trop courte(s)":"")+(err?", "+err+" erreur(s) : "+lastErr:"")+".");
-  try{const dg=list.slice(-3).map(h=>iso(new Date(h.ts)).slice(5)+" : D+ reçu "+Math.round(h.gain||0)+" m, puissance "+(h.pwAvg>0?Math.round(h.pwAvg)+" W":"non fournie")).join(" · ");if(dg)hmsg(($("h-msg")?$("h-msg").textContent:"")+" Reçu de Health Connect — "+dg+".")}catch(e){}
+  try{const dg=list.slice(-3).map(h=>iso(new Date(h.ts)).slice(5)+" : D+ reçu "+Math.round(h.gain||0)+" m"+(h.gainR>0?" (parcours : "+Math.round(h.gainR)+" m)":"")+", puissance "+(h.pwAvg>0?Math.round(h.pwAvg)+" W":"non fournie")).join(" · ");if(dg)hmsg(($("h-msg")?$("h-msg").textContent:"")+" Reçu de Health Connect — "+dg+".")}catch(e){}
   if(!$("acts").classList.contains("hidden"))renderActs();
   backfillDplus();
 };
