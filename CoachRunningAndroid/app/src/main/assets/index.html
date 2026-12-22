@@ -588,7 +588,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <div style="border:2px solid var(--acc);border-radius:16px;padding:12px;margin:12px 0"><b>Évolutions des versions</b><p class="mute" style="margin:4px 0 8px">Ce que chaque version a apporté, de la plus récente à la plus ancienne (comme le PDF des évolutions).</p><button class="alt" id="evo-open">📋 Voir les évolutions</button></div>
     <p>Roue ⚙, « Exporter l’historique » : sauvegarde complète (profil, séances, traces, cartes, prénom et numéros du partage) dans Téléchargements/Coach Running ; le fichier « Coach-Running_sauvegarde.json » remplace le précédent. Restaurez-la après une désinstallation. Au lancement, l’appli compare sa version à la dernière Release GitHub et affiche « Mise à jour disponible » : touchez pour télécharger l’APK puis installez-le. Pour un proche qui installe l’appli : même page des Releases (github.com/pascalconiasse-wq/coach-running-Android/releases), autoriser l’installation d’applis inconnues ; il sera averti des mises à jour à l’ouverture de l’appli.</p></details>
   <details class="card"><summary><b>Problèmes fréquents</b></summary>
-    <p>Km ou D+ manquants : autorisez la position « tout le temps » et ne limitez pas la batterie de l’appli. Pas de GPS : sortez, attendez « GPS OK ». Pas de FC : activez la diffusion cardio de la montre. Séance absente après synchro : vérifiez les autorisations Health Connect. SMS qui ne part pas : autorisez les paramètres restreints puis la permission SMS (voir « Séance en direct »).</p>
+    <p>Km ou D+ manquants : autorisez la position « tout le temps » et ne limitez pas la batterie de l’appli. Pas de GPS : sortez, attendez « GPS OK ». Pas de FC : activez la diffusion cardio de la montre. Une fois connecté, le bouton affiche le nom de la ceinture ou de la montre (« ❤ COROS … »). Montre démarrée en retard : à la synchronisation, l’appli garde la distance la plus longue et la trace du téléphone, et y reporte la FC de la montre à la même heure. Séance absente après synchro : vérifiez les autorisations Health Connect. SMS qui ne part pas : autorisez les paramètres restreints puis la permission SMS (voir « Séance en direct »).</p>
     <p><b>Autorisations SMS et appels</b> : roue ⚙, rubrique « 🆘 SOS » : une ligne indique ce qui est autorisé ; « Autoriser les SMS » et « Autoriser les appels téléphoniques » ouvrent la fenêtre Android. Android bloque les SMS pour une appli installée à la main : si la fenêtre n’apparaît pas ou est grisée, « Ouvrir les réglages Android de l’appli », puis ⋮ > « Autoriser les paramètres restreints », et revenez dans l’appli.</p>
     <p><b>Mises à jour</b> : toutes les versions sont signées avec la même clé : installez la nouvelle APK <b>par-dessus</b> l’ancienne, sans désinstaller ; une préversion affiche son numéro après la version, par exemple « 1.133 (préversion n°10) » ; les autorisations et les données sont conservées. (Les versions avant la 1.91 avaient des clés différentes : une dernière désinstallation, après avoir exporté l’historique, est nécessaire pour passer à la 1.91.)</p>
     <p><b>Distance ou D+ corrigés à la main</b> : une fois modifiés dans « Historique », ils sont verrouillés et une nouvelle synchronisation de la montre ne les écrase plus. Durées : au-delà d’une heure, elles s’affichent en h:mm:ss.</p></details>
@@ -1991,7 +1991,10 @@ $("cfm-save").onclick=async()=>{
 
 /* Ceinture / montre cardio */
 window.onNativeHr=b=>{if(b>0){$("msg").textContent="";lastHr=b;setBad();$("hr").textContent=b}};
-window.onNativeMsg=t=>{$("msg").textContent=t};
+window.onNativeMsg=t=>{
+  if(/^Cardio connecté : /.test(t)){$("bhr").textContent="❤ "+t.replace(/^Cardio connecté : /,"")+" · reconnecter";$("msg").textContent="";return}
+  if(/^Cardio déconnecté/.test(t))$("bhr").textContent="Connecter la ceinture ou montre (FC)";
+  $("msg").textContent=t};
 /* Home trainer (Bluetooth FTMS / puissance) : lecture seule */
 let trPw=[],trCad=[],trRaw=[],trDist=0,trLastT=0,trOn=false;
 function trUI(){const b=$("btr");if(b)b.classList.toggle("hidden",liveSport!=="TRAINER"||!NAT())}
@@ -2714,7 +2717,8 @@ function mergeDup(ex,rec,pts){
   const has=(t,i)=>!!t&&t.some(p=>p[i]!=null);
   if(rec.hr>0&&rec.hr!==ex.hr){ex.hr=rec.hr;ch=true}
   const lk=ex.lock||{};
-  if(rec.km>0&&!lk.km&&Math.abs((ex.km||0)-rec.km)>0.05){ex.km=rec.km;ch=true}
+  /* montre démarrée en retard (ou arrêtée tôt) : on garde la distance la plus longue */
+  if(rec.km>0&&!lk.km&&rec.km>(ex.km||0)+0.05){ex.km=rec.km;ch=true}
   if(rec.dplus>0&&!lk.dplus&&(rec.dplus!==ex.dplus||!ex.dw)){ex.dplus=rec.dplus;ex.dw=1;ch=true}
   if(rec.pw>0&&(!ex.pw||ex.pwe||ex.pw!==rec.pw)){ex.pw=rec.pw;delete ex.pwe;delete ex.pwW;if(traces[ex.id]&&traces[ex.id].some(p=>p[7]!=null))ex.pwc=1;ch=true}
   if(rec.sec>0&&!lk.sec&&rec.sec!==ex.sec&&Math.abs(rec.sec-(ex.sec||0))<=Math.max(120,rec.sec*0.1)){ex.sec=rec.sec;ex.min=rec.min;ch=true}
@@ -2723,7 +2727,14 @@ function mergeDup(ex,rec,pts){
     const old=traces[ex.id];
     const better=!old||(has(pts,3)&&!has(old,3))||(has(pts,4)&&!has(old,4))||(has(pts,2)&&!has(old,2));
     /* on garde les positions GPS du téléphone si la montre n'en a pas */
-    if(better&&(has(pts,5)||!has(old,5))){traces[ex.id]=pts;ch=true}
+    const longer=better&&old&&has(old,5)&&old.length>2&&pts.length>2&&old[old.length-1][1]>pts[pts.length-1][1]*1.05;
+    if(longer){
+      /* la montre a démarré en retard : on garde la trace du téléphone (plus longue) et on y reporte FC, cadence, altitude de la montre à la même heure */
+      const off=rec.ts&&ex.ts?(rec.ts-ex.ts)/1000:0;let j=0;
+      old.forEach(o=>{const t=o[0]-off;if(t<pts[0][0]-5||t>pts[pts.length-1][0]+5)return;
+        while(j<pts.length-1&&Math.abs(pts[j+1][0]-t)<=Math.abs(pts[j][0]-t))j++;
+        const q=pts[j];if(q[3]!=null)o[3]=q[3];if(q[4]!=null)o[4]=q[4]});ch=true;
+    }else if(better&&(has(pts,5)||!has(old,5))){traces[ex.id]=pts;ch=true}
     else if(better&&old){
       /* la montre n'a pas de GPS : on injecte FC, cadence, altitude dans la trace du téléphone, à la même distance */
       const L=old[old.length-1][1]||1,M=pts[pts.length-1][1]||1;
@@ -3149,7 +3160,7 @@ window.onHealthData=json=>{
   persist();persistT();
   try{localStorage.setItem(HKEY,String(Date.now()))}catch(e){}
   hmsg(recu+" séance(s) lue(s) dans Health Connect"+(recu?" (dernières : "+dates+")":"")+" → "+added+" ajoutée(s), "+dup+" doublon(s) ignoré(s)"+(enr?", "+enr+" complétée(s) par la montre":"")+(court?", "+court+" trop courte(s)":"")+(err?", "+err+" erreur(s) : "+lastErr:"")+".");
-  try{const dg=list.slice(-3).map(h=>iso(new Date(h.ts)).slice(5)+" : D+ reçu "+Math.round(h.gain||0)+" m"+(h.gainR>0?" (parcours : "+Math.round(h.gainR)+" m)":"")+", puissance "+(h.pwAvg>0?Math.round(h.pwAvg)+" W":"non fournie")).join(" · ");if(dg)hmsg(($("h-msg")?$("h-msg").textContent:"")+" Reçu de Health Connect — "+dg+".")}catch(e){}
+  try{const nm=p=>/coros/i.test(p)?"COROS":/garmin/i.test(p)?"Garmin":/polar/i.test(p)?"Polar":/suunto/i.test(p)?"Suunto":/fitbit/i.test(p)?"Fitbit":/samsung/i.test(p)?"Samsung Health":/google.*fit|fitness/i.test(p)?"Google Fit":p,src=[...new Set(list.map(h=>h.hrSrc).filter(Boolean).join(",").split(",").filter(Boolean).map(nm))].join(", ");const dg=list.slice(-3).map(h=>iso(new Date(h.ts)).slice(5)+" : D+ reçu "+Math.round(h.gain||0)+" m"+(h.gainR>0?" (parcours : "+Math.round(h.gainR)+" m)":"")+", puissance "+(h.pwAvg>0?Math.round(h.pwAvg)+" W":"non fournie")).join(" · ");if(dg)hmsg(($("h-msg")?$("h-msg").textContent:"")+" Reçu de Health Connect — "+dg+"."+(src?" FC lue depuis : "+src+".":""))}catch(e){}
   if(!$("acts").classList.contains("hidden"))renderActs();
   backfillDplus();
 };

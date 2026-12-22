@@ -118,6 +118,7 @@ class HealthBridge(
                 }
                 o.put("gain", gain)
                 o.put("hrAvg", agg[HeartRateRecord.BPM_AVG] ?: 0L)
+                o.put("hrSrc", agg.dataOrigins.joinToString(",") { it.packageName })
                 // Puissance moyenne enregistrée par la montre ou le compteur (si Health Connect la fournit et si l'accès est accordé).
                 try {
                     val pw = c.readRecords(ReadRecordsRequest(PowerRecord::class, tr)).records

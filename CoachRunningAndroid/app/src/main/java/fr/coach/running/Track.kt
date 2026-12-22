@@ -429,7 +429,7 @@ class HrClient(
                 d.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
                 g.writeDescriptor(d)
             }
-            onMsg("")
+            onMsg("Cardio connecté : " + (g.device.name ?: g.device.address))
         }
 
         @Suppress("DEPRECATION")

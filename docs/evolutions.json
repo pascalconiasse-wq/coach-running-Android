@@ -17,7 +17,9 @@
    "Courbes : nouvel onglet « Puissance » (puissance moyenne de chaque sortie, mesurée ou estimée), comme les courbes de FC, de charge ou d’activité.",
    "Synchronisation Health Connect : la puissance moyenne et le D+ donnés par la montre sont repris en priorité (autorisation « Puissance » demandée une fois) ; la correction d’altitude IGN ne remplace plus le D+ de la montre ni un D+ saisi à la main, et l’estimation de puissance ne sert que si la montre n’en fournit pas.",
    "Synchronisation Health Connect : le message de fin indique, pour les 3 dernières sorties, le D+ et la puissance reçus de la montre, pour comprendre d’où viennent les valeurs affichées.",
-   "D+ de la montre : quand Health Connect ne le fournit pas (COROS), il est calculé sur l’altitude du parcours de la montre, à pleine résolution, au lieu de la correction IGN. L’import d’un fichier .fit reprend aussi la puissance moyenne et le D+ enregistrés par la montre."
+   "D+ de la montre : quand Health Connect ne le fournit pas (COROS), il est calculé sur l’altitude du parcours de la montre, à pleine résolution, au lieu de la correction IGN. L’import d’un fichier .fit reprend aussi la puissance moyenne et le D+ enregistrés par la montre.",
+   "Synchronisation d’une sortie déjà enregistrée par le téléphone : si la montre a démarré en retard, l’appli garde la distance la plus longue et la trace du téléphone, et y reporte la FC et la cadence de la montre à la même heure.",
+   "Cardio : une fois la ceinture ou la montre connectée en Bluetooth, le bouton affiche son nom ; le message de synchronisation Health Connect indique aussi l’appli qui a fourni la FC (COROS, Garmin…)."
   ]
  },
  {
