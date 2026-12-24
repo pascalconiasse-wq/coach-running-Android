@@ -526,6 +526,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <h2 id="wtd-t">Séances pour la montre</h2>
     <p class="mute" id="wt-h"></p>
     <button id="wt-co">Connecter ma montre COROS</button>
+    <div id="wt-t" class="hidden"><p id="wt-tt"></p><button id="wt-t1">Envoyer l’essai</button><button id="wt-t2">Oui, 100 %</button><button class="alt" id="wt-t3">Non, ça bloque</button></div>
     <ul id="wt-list"></ul>
     <p class="mute" id="wt-msg" role="status"></p>
     <button class="alt" id="wt-x">Fermer</button>
@@ -652,8 +653,9 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p><b>Zones</b> : dès que la FC max change (proposition, test ou saisie dans le profil), les 5 zones, les consignes du plan, les alertes proposées au départ et les couleurs des courbes sont recalculées. Seule la « FC à ne pas dépasser en endurance », si vous l’avez fixée vous-même, garde votre valeur.</p></details>
   <details class="card"><summary><b>Séances sur la montre</b></summary>
     <p><b>Garmin</b> : onglet Plan, « ⌚ Séances pour la montre », « J’ai une Garmin », puis « Fichier » en face de la séance. L’appli crée un fichier .fit avec les étapes, leur durée et la cible (zone de FC, ou allure pour les fractions rapides sur plat). Enregistrez-le ou envoyez-le-vous, puis sur <b>connect.garmin.com</b> (site, dans un navigateur) : Entraînement › Entraînements › Importer, et « Envoyer vers l’appareil ». Garmin réserve l’envoi direct aux entreprises agréées : l’appli ne peut pas le faire elle-même.</p>
-    <p><b>COROS</b> : connectez une fois votre compte (roue ⚙, « Montre COROS »), sur la page de COROS ; votre mot de passe ne passe pas par l’appli et « Déconnecter » efface l’accès du téléphone. Ensuite, onglet Plan, « ⌚ Séances pour la montre », « Envoyer » : la séance s’ajoute à votre calendrier COROS avec ses étapes, leur durée et la cible (FC, ou allure pour les fractions rapides). Ouvrez l’appli COROS pour qu’elle passe sur la montre.</p>
-    <p>Si le plan change après l’envoi, touchez « Mettre à jour ». Une séance retirée du plan doit être supprimée dans l’appli COROS (elle ne le permet pas d’ici) : l’appli vous le rappelle. COROS n’accepte pas de durée en mode Trail : vos séances de trail arrivent en « Course à pied », et l’appli leur rend le type Trail au retour.</p>
+    <p><b>COROS</b> : connectez une fois votre compte (roue ⚙, « Montre COROS »), sur la page de COROS ; votre mot de passe ne passe pas par l’appli et « Déconnecter » efface l’accès du téléphone. La première fois, l’appli envoie un essai de 10 minutes (« CR Essai ») : vérifiez qu’il passe sur la montre, puis répondez « Oui ». Ensuite, onglet Plan, « ⌚ Séances pour la montre », « Envoyer » : la séance arrive dans votre <b>bibliothèque d’entraînements</b> COROS (par exemple « CR 27-12 Sortie longue »), avec ses étapes, leur durée et la cible (FC, ou allure pour les fractions rapides). Dans l’appli COROS, Profil › Bibliothèque d’entraînements, envoyez-la vers la montre.</p>
+    <p>Si le plan change après l’envoi, touchez « Mettre à jour », puis renvoyez-la vers la montre. Pour supprimer une séance, glissez-la vers la gauche dans la bibliothèque COROS. Vos séances de trail arrivent en « Course à pied » (COROS n’accepte pas de durée en Trail), et l’appli leur rend le type Trail au retour.</p>
+    <p><b>La synchronisation COROS bloque ?</b> Coupez le Bluetooth du téléphone, ouvrez l’appli COROS, supprimez la séance, attendez une minute, puis remettez le Bluetooth. Ne désinstallez pas l’appli COROS et ne réinitialisez pas la montre.</p>
     <p><b>D+ et puissance COROS</b> : une fois le compte connecté, l’appli reprend après chaque synchronisation le D+ et la puissance moyenne mesurés par la montre, à la place de ses estimations. Une valeur corrigée à la main n’est jamais remplacée. « Récupérer D+ et puissance » relit les 30 derniers jours.</p></details>
   <details class="card"><summary><b>Séance en direct</b></summary>
     <p><b>Bilan du dimanche</b> : chaque dimanche à 19 h, une notification résume la semaine (séances faites, volume, D+), votre position par rapport à l’objectif (semaines restantes, plus longue sortie récente par rapport à celle visée) et indique si la charge de la semaine suivante est diminuée, augmentée ou inchangée. Le même texte est dans l’onglet Plan (« Semaine prochaine »). Ouvrez l’appli après votre dernière sortie pour qu’il soit à jour.</p>
@@ -3685,9 +3687,9 @@ function coCourse(w){
   const st=wkSteps(w.x),z=hrZones().z,TY={warm:1,work:2,rec:3,cool:4};
   const sec=s=>{
     const o={sectionType:TY[s.k],targetType:2,targetValue:s.s};
-    const hr=s.hr||(s.k==="warm"||s.k==="cool"?[60,z[1].hi]:null);
+    const hr=s.hr||(s.pace?null:s.k==="rec"?[z[0].lo,z[2].hi]:[z[0].lo,z[1].hi]);
     if(hr){o.intensityType=1;o.intensityValueStart=hr[0];o.intensityValueEnd=hr[1]}
-    else if(s.pace){o.intensityType=2;o.intensityValueStart=s.pace[0];o.intensityValueEnd=s.pace[1]}
+    else if(s.pace){o.intensityType=2;o.intensityValueStart=s.pace[1];o.intensityValueEnd=s.pace[0]}
     return o;
   };
   const S=st.map(sec),K=S.map(x=>JSON.stringify(x)),out=[];
@@ -3696,29 +3698,36 @@ function coCourse(w){
     if(i+1<S.length&&S[i].sectionType===2&&S[i+1].sectionType===3)while(n<20&&K[i+2*n]===K[i]&&K[i+2*n+1]===K[i+1])n++;
     if(n>=2){out.push({intervalGroup:true,repeats:n,sets:[S[i],S[i+1]]});i+=2*n}else out.push(S[i++]);
   }
-  const d=w.x.d.replace(/\s+/g," ").trim();
-  return {sportType:1,courseName:"Coach Running · "+NAMES[w.x.t],courseDescription:(d.charAt(0).toUpperCase()+d.slice(1)).slice(0,900),sections:out};
+  /* textes courts, sans accent ni caractère spécial : un titre plus riche a bloqué la synchronisation d'une montre (déc. 2026) */
+  return {sportType:1,courseName:coName(w),courseDescription:"Seance Coach Running"+(w.x.m?", "+w.x.m+" min":""),sections:out};
 }
+const coAscii=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ,.-]/g," ").replace(/ +/g," ").trim();
+const coName=w=>coAscii("CR "+w.date.slice(8,10)+"-"+w.date.slice(5,7)+" "+NAMES[w.x.t]).slice(0,28);
+/* Mini-séance d'essai, calquée sur l'exemple donné par COROS */
+const CO_TEST={sportType:1,courseName:"CR Essai",courseDescription:"Essai Coach Running, 10 min",sections:[{sectionType:2,targetType:2,targetValue:600,intensityType:1,intensityValueStart:100,intensityValueEnd:140}]};
 /* Séances déjà envoyées : {date:{id, h (contenu), n (nom), trail}} */
-let coSent={};try{coSent=JSON.parse(localStorage.getItem("coach_cosent"))||{}}catch(e){}
+let coSent={};try{coSent=JSON.parse(localStorage.getItem("coach_cosent"))||{};Object.keys(coSent).forEach(k=>{if(!coSent[k].l)delete coSent[k]})}catch(e){}
 const coKeep=()=>{const m=iso(new Date(Date.now()-40*DAY));Object.keys(coSent).forEach(k=>{if(k<m)delete coSent[k]});try{localStorage.setItem("coach_cosent",JSON.stringify(coSent))}catch(e){}};
 const coOn=()=>{try{return !!CO()&&CO().status()==="on"}catch(e){return false}};
 const coHash=c=>JSON.stringify([c.courseName,c.sections]);
-async function coSend(w){
-  const c=coCourse(w),d=w.date.replace(/-/g,""),h=coHash(c),old=coSent[w.date],trail=w.kind==="trail"||!!w.x.hill;
-  /* ce qui est déjà au calendrier ce jour-là : évite un doublon, même après une coupure réseau */
-  const q=await corosAsk("queryTrainingSchedule",{startDate:d,endDate:d});
+/* Envoi dans la bibliothèque COROS (pas dans le calendrier, qui part tout seul vers la montre) */
+async function coLib(course,old){
+  const q=await corosAsk("queryWorkoutLibrary",{sportType:1});
   if(!q.ok)throw new Error(q.err||coTxt(q).slice(0,200));
-  const t=coTxt(q),i=t.indexOf("Coach Running · "),seen=i>=0;
-  /* identifiant de NOTRE séance : celui noté à l'envoi, ou le seul présent ce jour-là ; dans le doute on ne modifie rien */
-  const ids=[...new Set([...t.matchAll(/idInPlan\W+(\d+)/gi)].map(m=>m[1]))];
+  /* la même séance est-elle déjà là ? évite un doublon, même après une coupure réseau ; dans le doute on ne modifie rien */
+  const B=coTxt(q).split(/\n(?=\s*\d+\.\s)/).filter(b=>new RegExp("(^|[^A-Za-z0-9])"+course.courseName.replace(/[.\-]/g,"\\$&")+"($|[^A-Za-z0-9])","m").test(b)),seen=B.length>0;
+  const ids=[...new Set(B.flatMap(b=>[...b.matchAll(/workout\W?id\W+(\d+)/gi)].map(m=>m[1])))];
   const id=!seen?"":old&&old.id&&ids.includes(old.id)?old.id:ids.length===1?ids[0]:"";
-  if(seen&&old&&old.h===h)return "déjà";
-  if(seen&&!id)throw new Error("une séance Coach Running est déjà prévue ce jour-là : supprimez-la dans l’appli COROS, puis renvoyez");
-  const r=id?await corosAsk("updateScheduledWorkout",{date:d,idInPlan:id,course:c}):await corosAsk("createScheduledWorkout",{date:d,course:c});
+  if(seen&&old&&old.h===coHash(course))return {r:"déjà",id:id||old.id};
+  if(seen&&!id)throw new Error("« "+course.courseName+" » existe déjà : supprimez-la de la bibliothèque COROS, puis renvoyez");
+  const r=id?await corosAsk("updateWorkoutDetails",{workoutId:id,course:course}):await corosAsk("createSingleWorkout",{course:course});
   if(!r.ok)throw new Error(r.err||coTxt(r).slice(0,250));
-  const n=(/idInPlan\W+(\d+)/i.exec(coTxt(r))||[])[1];
-  coSent[w.date]={id:n||id||"",h:h,trail:trail?1:0};coKeep();return id?"maj":"ok";
+  return {r:id?"maj":"ok",id:(/workout\W?id\W+(\d+)/i.exec(coTxt(r))||[])[1]||id};
+}
+async function coSend(w){
+  if(prefs.coTest!=="ok")throw new Error("faites d’abord l’essai");
+  const c=coCourse(w),x=await coLib(c,coSent[w.date]);
+  coSent[w.date]={id:x.id||"",h:coHash(c),trail:w.kind==="trail"||w.x.hill?1:0,l:1};coKeep();return x.r;
 }
 /* D+ et puissance mesurés par la montre (Health Connect ne les transmet pas) */
 let coBusy=false,coLast=0;
@@ -3765,7 +3774,7 @@ function wtOpen(){
       if(sent&&sent.h===coHash(c)){const k=document.createElement("span");k.className="mute";k.textContent="✅ envoyée";li.append(k)}
       else btn(li,sent?"Mettre à jour":"Envoyer",async b=>{
         b.disabled=true;b.textContent="Envoi…";let m;
-        try{const r=await coSend(w);m=r==="déjà"?"Cette séance est déjà sur votre calendrier COROS.":"✅ Séance "+(r==="maj"?"mise à jour":"envoyée")+". Ouvrez l’appli COROS pour qu’elle se synchronise avec la montre."}
+        try{const r=await coSend(w);m=r==="déjà"?"Cette séance est déjà dans votre bibliothèque COROS.":"✅ Séance "+(r==="maj"?"mise à jour":"envoyée")+" dans votre bibliothèque COROS, sous le nom « "+c.courseName+" ». Appli COROS : Profil › Bibliothèque d’entraînements, puis envoyez-la vers la montre."}
         catch(e){m="Envoi impossible : "+e.message+"."}
         wtOpen();$("wt-msg").textContent=m;
       });
@@ -3776,14 +3785,17 @@ function wtOpen(){
     },1);
     box.appendChild(li);
   });
-  /* séance envoyée puis retirée du plan (repos, déplacement) : COROS ne permet pas de la supprimer d'ici */
-  if(on&&!wtG)Object.keys(coSent).sort().filter(d=>d>=today()&&!L.some(w=>w.date===d)&&!sessions.some(x=>x.date===d)).forEach(d=>{const li=document.createElement("li");li.className="warn";li.textContent="⚠ "+fmtDate(d).slice(0,5)+" : séance envoyée qui n’est plus au plan. Supprimez-la dans l’appli COROS.";box.appendChild(li)});
   if(!L.length&&!box.children.length)box.innerHTML='<li class="mute">Aucune séance de course à venir.</li>';
-  $("wt-h").textContent=wtG||!CO()?"Fichier d’entraînement pour Garmin.":on?"Elles s’ajoutent à votre calendrier COROS.":"";
-  $("wt-co").classList.toggle("hidden",on||wtG||!CO());box.classList.toggle("hidden",!on&&!wtG&&!!CO());
+  $("wt-h").textContent=wtG||!CO()?"Fichier d’entraînement pour Garmin.":on&&prefs.coTest==="ok"?"Elles vont dans votre bibliothèque COROS ; vous les envoyez ensuite vers la montre.":"";
+  const tst=on&&!wtG&&prefs.coTest!=="ok";$("wt-t").classList.toggle("hidden",!tst);
+  if(tst){const st=prefs.coTest;$("wt-tt").textContent=st==="sent"?"L’essai « CR Essai » est dans votre bibliothèque COROS (Profil › Bibliothèque d’entraînements). Envoyez-le vers la montre et laissez la synchronisation finir. Est-ce passé jusqu’à 100 % ?":st==="ko"?"L’envoi vers COROS est désactivé : l’essai a échoué. Supprimez « CR Essai » de la bibliothèque COROS.":"Avant la première séance, on envoie un essai de 10 minutes, pour vérifier que votre montre l’accepte.";$("wt-t1").classList.toggle("hidden",st==="sent");$("wt-t1").textContent=st==="ko"?"Refaire l’essai":"Envoyer l’essai";$("wt-t2").classList.toggle("hidden",st!=="sent");$("wt-t3").classList.toggle("hidden",st!=="sent")}
+  $("wt-co").classList.toggle("hidden",on||wtG||!CO());box.classList.toggle("hidden",tst||(!on&&!wtG&&!!CO()));
   $("wt-g").classList.toggle("hidden",!CO());$("wt-g").textContent=wtG?"J’ai une COROS":"J’ai une Garmin";
   $("wtd").classList.remove("hidden");
 }
+$("wt-t1").onclick=async()=>{const b=$("wt-t1");b.disabled=true;let m;try{await coLib(CO_TEST,null);prefs.coTest="sent";persistP();m="✅ Essai envoyé."}catch(e){if(/existe déjà/.test(e.message)){prefs.coTest="sent";persistP();m="L’essai est déjà dans votre bibliothèque."}else m="Envoi impossible : "+e.message+"."}b.disabled=false;wtOpen();$("wt-msg").textContent=m};
+$("wt-t2").onclick=()=>{prefs.coTest="ok";persistP();wtOpen();$("wt-msg").textContent="Parfait, vous pouvez envoyer vos séances. « CR Essai » peut être supprimé de la bibliothèque COROS."};
+$("wt-t3").onclick=()=>{prefs.coTest="ko";persistP();wtOpen()};
 $("wt-g").onclick=()=>{wtG=!wtG;wtOpen()};
 $("wt-co").onclick=()=>{$("wtd").classList.add("hidden");$("gear").onclick();$("co-card").classList.remove("fold");$("co-card").scrollIntoView({block:"start"})};
 $("wt-open").onclick=wtOpen;$("wt-x").onclick=()=>$("wtd").classList.add("hidden");
@@ -3810,7 +3822,7 @@ $("co-dg").onclick=async()=>{
   const m=$("co-msg"),b=$("co-dg");b.disabled=true;m.textContent="Lecture du format COROS…";
   try{
     const T=await corosAsk(null);if(!T.ok)throw new Error(T.err);
-    const keep=/^(createScheduledWorkout|createSingleWorkout|updateScheduledWorkout|queryTrainingSchedule|queryScheduledWorkoutDetails|querySportRecords|queryActivitySummary|queryActivityLapData)$/;
+    const keep=/^(createSingleWorkout|updateWorkoutDetails|queryWorkoutLibrary|querySportRecords|queryActivitySummary|queryActivityLapData)$/;
     let out="Diagnostic COROS · Coach Running "+(window.BUILD||"")+"\nOutils : "+T.tools.map(t=>t.name).join(", ")+"\n\n"+JSON.stringify(T.tools.filter(t=>keep.test(t.name)),null,1);
     const d=n=>iso(new Date(Date.now()-n*DAY)).replace(/-/g,"");
     const R=await corosAsk("querySportRecords",{startDate:d(14),endDate:d(0),limit:5}),r=coTxt(R);out+="\n\n=== querySportRecords\n"+coClean(r||R.err||"");
