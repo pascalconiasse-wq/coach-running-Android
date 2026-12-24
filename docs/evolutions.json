@@ -31,7 +31,8 @@
    "FC max : si une sortie la dépasse pendant au moins 10 s, l’appli propose la nouvelle valeur, à valider ; les pics aberrants sont écartés. Jamais de baisse automatique : un test est proposé. La proposition est dans l’onglet Profil, signalée par un point rouge.",
    "Test de FC max guidé dans l’onglet Profil : avertissement médical, échauffement de 15 à 20 min, 3 montées de plus en plus fortes, retour au calme, étapes annoncées.",
    "Zones cardio : recalculées partout à chaque changement de FC max, y compris en mode sans objectif où elles ne s’affichaient pas.",
-   "Correction : la FC de la montre est lue en entier (elle pouvait être coupée sur les longues sorties), et la restauration d’une sauvegarde conserve la puissance, la cadence et les valeurs corrigées à la main."
+   "Correction : la FC de la montre est lue en entier (elle pouvait être coupée sur les longues sorties), et la restauration d’une sauvegarde conserve la puissance, la cadence et les valeurs corrigées à la main.",
+   "Autres objectifs : « Retirer » demande une confirmation, et la restauration d’une sauvegarde remet les objectifs secondaires si la liste est vide."
   ]
  },
  {
