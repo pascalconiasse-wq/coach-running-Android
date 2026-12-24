@@ -52,6 +52,7 @@ object TrackState {
     @Volatile var maxPace = 0                  // s/km : alerte si on court plus vite (0 = aucune)
     @Volatile var maxHr = 0                    // bpm : alerte si dépassé (0 = aucune)
     @Volatile var hr = 0
+    val hrLog = ArrayList<LongArray>()         // mesures cardio réelles : t (ms), bpm
     @Volatile var nextRecap = 0.0
     @Volatile var lastAlertPace = 0L
     @Volatile var lastAlertHr = 0L
@@ -61,6 +62,7 @@ object TrackState {
 
     fun reset() {
         synchronized(points) { points.clear() }
+        synchronized(hrLog) { hrLog.clear() }
         distM = 0.0; hr = 0; nextRecap = 0.0; lastAlertPace = 0L; lastAlertHr = 0L; targetS = 0; targetDone = false
     }
 
@@ -714,6 +716,16 @@ class TrackBridge(
         return out.toString()
     }
 
+    /** Mesures cardio horodatées de la séance : [[t, bpm], …] (sert à vérifier qu'une FC a été tenue au moins 10 s). */
+    @JavascriptInterface
+    fun hrLog(): String {
+        val out = JSONArray()
+        synchronized(TrackState.hrLog) {
+            for (p in TrackState.hrLog) out.put(JSONArray().put(p[0]).put(p[1]))
+        }
+        return out.toString()
+    }
+
     @JavascriptInterface
     fun clear() { TrackState.reset() }
 
@@ -748,6 +760,9 @@ class TrackBridge(
                     TrackState.hr = bpm
                     val mh = TrackState.maxHr
                     val now = System.currentTimeMillis()
+                    if (TrackState.running) synchronized(TrackState.hrLog) {
+                        if (TrackState.hrLog.size < 200000) TrackState.hrLog.add(longArrayOf(now, bpm.toLong()))
+                    }
                     if (mh > 0 && bpm > mh && now - TrackState.lastAlertHr > 20000) {
                         TrackState.lastAlertHr = now
                         TrackState.buzz(act, longArrayOf(0, 300, 120, 300, 120, 300))

@@ -148,6 +148,8 @@ h3.dt{font:700 17px "Barlow Semi Condensed",system-ui,sans-serif;margin:16px 0 4
 #lrecap{position:absolute;left:8px;right:8px;bottom:8px;z-index:1000;background:rgba(47,107,255,.96);color:#fff;border-radius:12px;padding:10px 12px;font:700 18px "Barlow Semi Condensed",system-ui,sans-serif}
 #cfm{position:fixed;inset:0;z-index:5000;background:rgba(10,15,30,.72);display:grid;place-items:center;padding:16px}
 #cfm.hidden{display:none}
+#dbg{position:fixed;inset:0;z-index:5000;background:rgba(10,15,30,.72);display:grid;place-items:center;padding:16px}#dbg.hidden{display:none}#fct-start:disabled{opacity:.4}
+.dbl{font-weight:600;margin:12px 0 6px}#coach .card{border:2px solid #2F6BFF}#coach .card.warnc{border-color:#E5484D}#coach .card.okc{border-color:#18B26B}#coach .card.amb{border-color:#FF8A1F}
 .cfm-box{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;max-width:420px;width:100%;max-height:92vh;overflow:auto}
 .chk{display:flex;gap:8px;align-items:center;margin:10px 0}
 .chk input{width:auto}
@@ -252,10 +254,12 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
 </div>
 
 <section id="plan">
+  <div id="coach"></div>
   <div class="card">
     <h2>Objectif<span class="pill" id="pill"></span></h2>
     <div class="count" id="cd"></div>
     <p id="goal" class="mute"></p>
+    <p id="goal-est"></p>
   </div>
   <div class="card" id="xcard">
     <h2>Autres objectifs</h2>
@@ -300,11 +304,32 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <ul id="zones"></ul>
     <button class="alt" id="zedit">Renseigner ma FC max et ma FC de repos</button>
   </div>
+  <div class="card" id="fct-card">
+    <h2>Test de FC max guidé</h2>
+    <p class="mute" id="fct-info"></p>
+    <button class="alt" id="fct-go">Préparer le test</button>
+    <div id="fct-box" class="hidden">
+      <p><b>Déroulé</b> : échauffement progressif, puis 3 montées de plus en plus fortes sur une même côte régulière (5 à 8 %) : 2 min à 7/10, 2 min 30 à 8–9/10, 3 min en finissant à fond. Entre les montées, redescendez doucement (2 puis 3 min). Retour au calme 10 min. Chaque étape est annoncée par 2 vibrations et 2 bips.</p>
+      <p>Mettez une ceinture cardio si possible : au poignet, la mesure décroche souvent à haute intensité. Soyez reposé (pas de séance dure depuis 48 h).</p>
+      <div style="border:2px solid #E5484D;border-radius:14px;padding:12px;margin:10px 0">
+        <b style="color:#E5484D">⚠️ Avertissement médical</b>
+        <p style="margin:6px 0 0">Ce test est un effort maximal. Demandez d’abord l’avis de votre médecin (qui peut proposer une épreuve d’effort) si vous avez plus de 35 ans (homme) ou 45 ans (femme) et pas de bilan récent, comme le conseille le Club des cardiologues du sport, ou si vous avez une maladie cardiaque, de l’hypertension, du diabète, un traitement qui agit sur le cœur (bêtabloquant…), ou des cas de maladie cardiaque précoce dans la famille.</p>
+        <p style="margin:6px 0 0"><b>Ne le faites pas</b> en cas de fièvre, d’infection récente, de blessure, de grosse fatigue ou de forte chaleur. Ne le faites pas seul et gardez le téléphone sur vous.</p>
+        <p style="margin:6px 0 0"><b>Arrêtez tout de suite</b> en cas de douleur dans la poitrine, malaise, vertige, essoufflement anormal ou palpitations, et appelez le 15 ou le 112.</p>
+      </div>
+      <label class="f" for="fct-w">Échauffement</label>
+      <select id="fct-w"><option value="15">15 min</option><option value="20" selected>20 min</option></select>
+      <label class="chk"><input type="checkbox" id="fct-ok"> J’ai lu l’avertissement et rien ne s’oppose à ce que je fasse un effort maximal</label>
+      <button id="fct-start" disabled>Continuer vers le test</button>
+      <button class="alt" id="fct-x">Annuler</button>
+    </div>
+    <p class="mute" id="fct-msg" role="status"></p>
+  </div>
   <div class="card" id="vma-card">
-    <h2>Test VMA (facultatif)</h2>
+    <h2>Test VMA : demi-Cooper (facultatif)</h2>
     <p class="mute" id="vma-info"></p>
     <div id="vma-run" class="hidden">
-      <p class="mute" id="vma-help">Échauffe-toi 15 minutes, place-toi sur un terrain plat, puis touche « Lancer ». Cours 6 minutes à fond, de façon régulière.</p>
+      <p class="mute" id="vma-help">Échauffez-vous 15 minutes, placez-vous sur un terrain plat, puis touchez « Lancer ». Courez 6 minutes le plus vite possible, à allure régulière. VMA = distance en mètres ÷ 100. C’est un effort maximal : à éviter en cas de douleur, fatigue ou problème cardiaque, et avec l’avis de votre médecin si vous n’avez pas de bilan récent.</p>
       <div class="row">
         <div class="card"><div class="mute">Temps restant</div><div class="num" id="vma-t">6:00</div></div>
         <div class="card"><div class="mute">Distance (m)</div><div class="num" id="vma-m">0</div></div>
@@ -440,11 +465,23 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
   <div class="cfm-box">
     <h2 id="cfm-t">Terminer la séance ?</h2>
     <p class="mute" id="cfm-sum"></p>
-    <div id="cfm-rpe"><label for="rpe">Intensité perçue (RPE) : <b id="rpev">6</b>/10</label><input type="range" id="rpe" min="1" max="10" step="1" value="6"><p class="mute" id="rpe-hint"></p></div>
+    <div id="cfm-rpe"><div class="dbl" style="margin-top:0">Débrief</div><label for="rpe">Effort ressenti : <b id="rpev">6</b>/10</label><input type="range" id="rpe" min="1" max="10" step="1" value="6"><p class="mute" id="rpe-hint"></p><div id="cfm-dbf"></div></div>
     <p class="mute" id="cfm-msg" role="status"></p>
     <button id="cfm-save">Enregistrer et quitter</button>
     <button class="alt" id="cfm-back">Continuer la séance</button>
     <button class="alt" id="cfm-drop">Abandonner sans enregistrer</button>
+  </div>
+</div>
+
+<div id="dbg" class="hidden" role="dialog" aria-modal="true" aria-labelledby="dbg-t">
+  <div class="cfm-box">
+    <h2 id="dbg-t">Débrief de la sortie</h2>
+    <p class="mute" id="dbg-s"></p>
+    <label for="dbg-e">Effort ressenti : <b id="dbg-ev">5</b>/10</label><input type="range" id="dbg-e" min="1" max="10" step="1" value="5">
+    <div id="dbg-f"></div>
+    <p class="mute warn" id="dbg-m" role="status"></p>
+    <button id="dbg-ok">Enregistrer le débrief</button>
+    <button class="alt" id="dbg-x">Fermer</button>
   </div>
 </div>
 
@@ -529,7 +566,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p>À la fin du compte à rebours : un SMS avec votre position (lien Maps) et le lien de suivi part aux <b>numéros SOS</b> ; la page de suivi affiche une alerte rouge clignotante avec un repère SOS sur la carte, un bouton Itinéraire, l’appel du 112 et une alarme sonore ; la position est mise à jour toutes les 30 s sur la page et renvoyée par SMS toutes les 3 minutes. « C’était une erreur » annule tout et envoie un SMS « fausse alerte ».</p>
     <p>Réglages : roue ⚙ (en haut de l’écran principal), rubrique « 🆘 SOS » (numéros, contacts, compte à rebours, appel automatique, SMS de test). Sans numéro SOS, ce sont les numéros du suivi qui sont utilisés. Le SOS active le suivi en direct même s’il était désactivé. Appel automatique : après le délai réglé (3 min par défaut) sans annulation, l’appli appelle le 1er numéro SOS en haut-parleur ; si personne ne décroche au bout de 5 min, elle appelle le suivant. Autorisez les appels dans les réglages SOS. Nécessite l’écran allumé pour le triple appui, les autorisations SMS et appel, et du réseau.</p></details>
   <details class="card"><summary><b>Onglet Plan</b></summary>
-    <p>Séance du jour, charge des 7 derniers jours (une séance trop chargée est allégée), allures de référence calculées sur vos meilleurs efforts, (le test VMA facultatif, qui débloque des séances de VMA, est dans l’onglet Profil). Vous pouvez déplacer ou échanger n’importe quelle séance de la semaine, avec annulation. Dès qu’une activité existe pour la journée (enregistrée par l’appli, importée ou synchronisée depuis la montre), la séance du jour passe à « faite ✓ » et le détail prévu disparaît ; dans la liste de la semaine, les jours faits sont cochés et barrés.</p>
+    <p>Séance du jour, charge des 7 derniers jours (une séance trop chargée est allégée), allures de référence calculées sur vos meilleurs efforts, (le test VMA demi-Cooper et le test de FC max sont dans l’onglet Profil). Vous pouvez déplacer ou échanger n’importe quelle séance de la semaine, avec annulation. Dès qu’une activité existe pour la journée (enregistrée par l’appli, importée ou synchronisée depuis la montre), la séance du jour passe à « faite ✓ » et le détail prévu disparaît ; dans la liste de la semaine, les jours faits sont cochés et barrés.</p>
     <p><b>Récap annuel</b> (onglet Historique) : le choix « Période » permet de compter par année civile (janvier à décembre) ou par saison de club (septembre à août, ex. « Saison 2025–2026 »). Le choix est mémorisé.</p>
     <p><b>Doublons</b> : deux séances du même sport qui se chevauchent dans le temps (par exemple une natation lue deux fois avec des durées différentes) sont considérées comme la même. À l’import et à la synchronisation, la séance existante est complétée au lieu d’en créer une seconde. Au premier lancement de cette version, les doublons déjà présents ont été fusionnés une seule fois (la plus longue est conservée, avec la FC, la distance et la trace de l’autre si elle les avait). Les séances saisies à la main, sans heure de départ, ne peuvent pas être détectées ainsi.</p>
     <p><b>Numéros de version</b> : une préversion de test (non proposée par la mise à jour) porte le numéro de la prochaine version officielle. À la publication, la version officielle prend simplement le numéro suivant la dernière publiée, les préversions sont supprimées, et la liste des évolutions n’affiche qu’une seule ligne qui regroupe tout.</p>
@@ -546,6 +583,19 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p><b>Onglet Profil</b> : (zone Endurance = jusqu’à 77 % de la FC max, adaptée aux footings faciles et aux parcours vallonnés) il contient seulement vos caractéristiques physiques (âge, poids, niveau, objectif), vos zones cardio, la FC max / repos / à ne pas dépasser, et la VMA avec son test. Le reste (partage du suivi, SOS, synchronisation, sauvegarde, notice) est dans la roue ⚙ en haut à droite de l’écran.</p>
     <p><b>FC à ne pas dépasser</b> : dans le profil (onglet Profil), « FC à ne pas dépasser en endurance » remplace le calcul automatique si celui-ci est trop bas (parcours avec beaucoup de côtes). La valeur est proposée comme alerte « FC max » au départ de la séance (modifiable séance par séance), et les alertes des autres types de séance sont décalées d’autant.</p>
     <p><b>Autres objectifs</b> : cette carte est placée juste sous l’objectif principal. Touchez « Ajouter un objectif » : un menu propose « Choisir dans le tableau des courses » ou « Saisir à la main » (nom, date, distance et D+ facultatif). Les courses se choisissent dans le même tableau des courses de la région que l’objectif principal. Elles allègent la semaine concernée et la précédente, mais l’objectif principal reste prioritaire (aucun effet pendant son affûtage).</p></details>
+  <details class="card"><summary><b>Débrief et plan adapté</b></summary>
+    <p><b>Débrief</b> : à la fin de chaque séance, indiquez l’effort ressenti (1 à 10), la fatigue (frais, normale, forte, épuisé) et la douleur (aucune, gêne légère, modérée, forte, avec l’endroit). Pour une sortie venue de la montre, d’un import ou saisie à la main, une carte « Comment s’est passée votre sortie ? » le propose en haut de l’onglet Plan pendant 3 jours, y compris pour la piscine et le vélo. Vous pouvez le faire ou le corriger plus tard avec le bouton « Débrief » de l’Historique. L’effort remplace l’intensité (RPE) et compte dans la charge.</p>
+    <p><b>Séance suivante</b> : la carte « Votre prochaine séance » donne la décision et sa raison. <b>Maintenue</b> si tout va bien ; <b>allégée</b> (sortie longue réduite de 30 %, seuil ou fractionné remplacé par un footing facile) en cas de fatigue forte, de douleur modérée ou de charge élevée ; <b>repos</b> en cas de douleur forte ou si plusieurs signaux s’additionnent. La fatigue compte moins à mesure que les jours passent avant la séance. « Garder la séance prévue » annule l’ajustement. Une course n’est jamais supprimée : l’appli vous prévient seulement.</p>
+    <p><b>Piscine et vélo</b> : ils comptent dans la charge des 7 derniers jours comparée à votre moyenne sur 28 jours, et une grosse séance dans les 2 jours précédents (même simplement prévue) peut alléger la course qui suit. La carte « Charge récente » indique la part hors course.</p>
+    <p><b>Douleur</b> : l’ajustement continue tant que le débrief signale la douleur (14 jours au plus) ; mettez-le à jour quand elle est passée. Si elle persiste ou s’aggrave, consultez : l’appli ne pose pas de diagnostic.</p>
+    <p><b>Côtes et trail</b> : les côtes, les montées soutenues et les montées des sorties longues sont guidées par l’effort et la fréquence cardiaque (zone 4 en haut des côtes, sous la zone 3 en sortie longue), sans allure cible. La consigne s’affiche à chaque étape pendant la séance.</p></details>
+  <details class="card"><summary><b>VMA, temps estimé et FC max</b></summary>
+    <p><b>Demi-Cooper</b> (onglet Profil) : 6 minutes à fond sur du plat ; VMA = distance en mètres ÷ 100. À partir de 6 semaines après le dernier test, une carte le rappelle dans Plan, et la notification du dimanche aussi ; après 8 semaines elle demande de le refaire. Pas de rappel en affûtage, la semaine d’une épreuve ou si le débrief signale fatigue ou douleur. Après l’enregistrement, les allures de footing, seuil et fractionné sont recalculées et affichées avant → après. Une sortie sur route plus récente et meilleure que le test est prise en compte.</p>
+    <p><b>Temps estimé</b> : la carte « Objectif » affiche le temps estimé à votre forme actuelle, avec une fourchette, d’après la VMA, la distance et le D+ (100 m de D+ comptent comme 1 km de plat, plus 5 % en terrain de trail). Si vous avez saisi un temps visé, elle dit s’il est prudent, réaliste ou ambitieux. C’est une estimation : la technicité du terrain, la chaleur et le ravitaillement peuvent la changer. Les autres objectifs ont aussi leur estimation.</p>
+    <p><b>Nouvelle FC max mesurée</b> : si votre FC reste au-dessus de votre FC max pendant au moins 10 secondes (ceinture, synchro de la montre ou fichier importé), une carte propose la nouvelle valeur. Rien ne change sans votre accord. Sont écartés : les pics de moins de 10 s, les hausses de plus de 25 bpm en 10 s, les chutes brutales, les valeurs au-dessus de 220 et la FC collée à la cadence de course (défaut courant des capteurs au poignet). Si la montre n’enregistre qu’une mesure toutes les 10 secondes ou plus, la règle peut ne pas être vérifiable : rien n’est alors proposé.</p>
+    <p><b>Jamais de baisse automatique</b> : si vos sorties à fond restent nettement sous la FC max, si celle-ci date de plus d’un an ou si elle est seulement estimée d’après l’âge, l’appli propose un test, sans rien modifier.</p>
+    <p><b>Test de FC max guidé</b> (onglet Profil) : avertissement médical à lire et à valider, échauffement de 15 ou 20 min, 3 montées de plus en plus fortes (2 min, 2 min 30, 3 min, la dernière à fond), retour au calme de 10 min. Chaque étape est annoncée. À la fin, l’appli propose la valeur tenue 10 s ; si la FC vient de la montre, synchronisez-la et le résultat s’affiche ensuite.</p>
+    <p><b>Zones</b> : dès que la FC max change (proposition, test ou saisie dans le profil), les 5 zones, les consignes du plan, les alertes proposées au départ et les couleurs des courbes sont recalculées. Seule la « FC à ne pas dépasser en endurance », si vous l’avez fixée vous-même, garde votre valeur.</p></details>
   <details class="card"><summary><b>Séance en direct</b></summary>
     <p><b>Bilan du dimanche</b> : chaque dimanche à 19 h, une notification résume la semaine (séances faites, volume, D+), votre position par rapport à l’objectif (semaines restantes, plus longue sortie récente par rapport à celle visée) et indique si la charge de la semaine suivante est diminuée, augmentée ou inchangée. Le même texte est dans l’onglet Plan (« Semaine prochaine »). Ouvrez l’appli après votre dernière sortie pour qu’il soit à jour.</p>
     <p><b>Suivi en direct</b> : réglez une fois dans la roue ⚙ « Partage du suivi en direct » : votre prénom et les numéros qui recevront le lien (« Ajouter depuis mes contacts » les choisit dans votre répertoire). Avant chaque séance, cochez « Partager mon suivi » dans « Avant de partir » : au démarrage, le lien part tout seul par SMS (vous pouvez aussi le renvoyer à la main depuis la roue). Vos proches touchent le lien, sans rien installer : ils voient la carte avec votre trace, l’allure, le D+ et la FC, mise à jour toutes les 10 s, même écran éteint, et après la séance la trace complète. Le lien est secret et propre à chaque séance. Sous les données, un profil d’altitude se dessine en même temps que la course (point blanc = position actuelle). La première fois, Android demande l’autorisation d’envoyer des SMS ; si elle est refusée, ouvrez Réglages > Applications > Coach Running, autorisez les paramètres restreints, puis Autorisations > SMS.</p>
@@ -558,7 +608,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p><b>Zones cardiaques</b> : dans l’onglet Courbes, la courbe « Fréquence cardiaque » (moyenne des séances) et celle du détail d’une activité sont fond coloré par vos zones (Z1 à Z5, les mêmes que dans Plan), avec leur légende en bpm. Sous la carte d’une sortie, une légende donne les couleurs des pentes.</p>
     <p><b>Évolutions des versions</b> : dans la roue ⚙, rubrique « Sauvegarde et mises à jour », le cadre « Évolutions des versions » ouvre la liste de ce que chaque version a apporté (équivalent du PDF des évolutions, intégré à l’appli).</p>
     <p><b>Détail des séances</b> : chaque footing et chaque sortie longue indique maintenant l’échauffement (5 ou 10 min très faciles), le corps de séance, le retour au calme (5 min), l’allure cible et l’allure max (« pas plus vite que… ») sur route, et la FC à ne pas dépasser. Fractionné et seuil précisent 15 min d’échauffement et 10 min de retour au calme.</p>
-    <p><b>RPE automatique</b> : si la FC a été enregistrée pendant la séance (ceinture ou montre), l’intensité perçue demandée à la fin est déjà réglée d’après votre FC moyenne rapportée à votre FC max ; vous pouvez la corriger. Sans FC, elle reste à 6. Les séances importées sont estimées de la même façon. Au premier lancement de cette version, le RPE des séances passées qui ont une FC a été recalculé une fois d’après leur FC moyenne (la charge et les allègements de séances s’en trouvent ajustés).</p>
+    <p><b>RPE automatique</b> : si la FC a été enregistrée pendant la séance (ceinture ou montre), l’effort ressenti demandé à la fin est déjà réglé d’après votre FC moyenne rapportée à votre FC max ; vous pouvez la corriger. Sans FC, elle reste à 6. Les séances importées sont estimées de la même façon. Au premier lancement de cette version, le RPE des séances passées qui ont une FC a été recalculé une fois d’après leur FC moyenne (la charge et les allègements de séances s’en trouvent ajustés).</p>
     <p><b>Récap annuelle</b> : en haut de l’Historique, choisissez une année pour voir le nombre d’activités, la durée, les kilomètres et le dénivelé positif. Elle suit le filtre par type d’activité. Les récaps mensuels affichent aussi les kilomètres.</p>
     <p><b>Ajouter et trier</b> : le bouton « Ajouter une activité » en haut de l’Historique ouvre le formulaire (il se referme après l’enregistrement ou « Annuler »). Sous le bouton, des filtres par type d’activité (course, trail, VTT, vélo…) n’affichent que le sport choisi ; « Tous » les réaffiche.</p>
     <p><b>Séances au seuil</b> : le niveau intermédiaire a désormais une séance au seuil (zone 4 de FC) dès la phase Développement, sans avoir besoin du test VMA (avec le test, elle est calée sur la VMA). En phase Fondation, un bloc court au seuil remplace une séance facile une semaine sur deux ; avec moins de 5 séances par semaine, le fractionné alterne avec le seuil en Développement ; avec 2 séances par semaine, la séance facile devient une séance au seuil (Fondation) ou alterne seuil et fractionné (Développement, Spécifique). Le niveau débutant reste sans seuil.</p>
@@ -662,11 +712,11 @@ function totalLoad(from,to){
   const s=t-from*DAY,e=t-to*DAY;
   return sessions.filter(x=>{const d=new Date(x.date+"T00:00:00");return d>=s&&d<=e}).reduce((a,x)=>a+loadOf(x),0);
 }
-function recommend(planned){
+function recommend(planned,adj){
   const fatigue=totalLoad(7,0),form=Math.floor(totalLoad(28,0)/4);
   const ratio=form>0?fatigue/form:1;
   let r=planned;
-  if(ratio>1.5){ if(planned==="INTERVALS"||planned==="THRESHOLD")r="EASY_RUN"; else if(planned==="LONG_RUN")r="REST"; }
+  if(ratio>1.5&&!adj){ if(planned==="INTERVALS"||planned==="THRESHOLD")r="EASY_RUN"; else if(planned==="LONG_RUN")r="REST"; }
   return {session:r,ratio,fatigue,form};
 }
 /* Profil */
@@ -721,18 +771,19 @@ const vk=f=>dec(profile.vma*f),vp=f=>fmtP(3600/(profile.vma*f));
 /* Étapes chronométrées d'une séance [nom, secondes] : servent aux signaux de changement de rythme pendant la sortie */
 function segsOf(t,c0){
   const K=c0.kind,tr=K==="trail"||(K==="mixte"&&(t===LG||(t===I&&c0.mp===1))),c={...c0,kind:tr?"trail":"route"},M=60,out=[];
-  const add=(n,m)=>out.push([n,Math.round(m*M)]);
-  const reps=(n,fast,fn,slow,sn)=>{for(let i=1;i<=n;i++){add(fn+(n>1?" "+i+"/"+n:""),fast);if(i<n)add(sn,slow)}};
-  if(t===LG){add("Échauffement",10);const body=Math.max(5,c.longMin-15);if(c.kind!=="trail"&&c.spec){const rc=roundTo(c.longMin*0.3,5);add("Allure facile",Math.max(1,body-rc));add("Allure course",Math.min(rc,body))}else add(c.kind==="trail"?"Terrain varié":"Allure facile",body);add("Retour au calme",5)}
+  const add=(n,m,h)=>out.push(h?[n,Math.round(m*M),h]:[n,Math.round(m*M)]);
+  const reps=(n,fast,fn,slow,sn,h)=>{for(let i=1;i<=n;i++){add(fn+(n>1?" "+i+"/"+n:""),fast,h);if(i<n)add(sn,slow)}};
+  const Z=hrZones().z,hill=e=>"effort "+e+"/10, FC "+Z[3].lo+"–"+Z[3].hi;
+  if(t===LG){add("Échauffement",10);const body=Math.max(5,c.longMin-15);if(c.kind!=="trail"&&c.spec){const rc=roundTo(c.longMin*0.3,5);add("Allure facile",Math.max(1,body-rc));add("Allure course",Math.min(rc,body))}else add(c.kind==="trail"?"Terrain varié":"Allure facile",body,c.kind==="trail"?"effort 3–4/10, FC sous "+Z[1].hi:"");add("Retour au calme",5)}
   else if(t===E&&c.ev&&c.v===1){add("Échauffement",5);add("Footing facile",Math.max(5,c.easyMin-16));reps(6,1/3,"Ligne droite",2/3,"Trot");add("Retour au calme",5)}
   else if(t===E&&c.ev&&c.v===2){add("Échauffement",5);add("Footing vallonné",Math.max(5,c.easyMin-10));add("Retour au calme",5)}
   else if(t===E){add("Échauffement",5);add("Footing facile",Math.max(5,c.easyMin-10));add("Retour au calme",5)}
   else if(t===T&&c.kind!=="trail"&&!c.spec&&c.v===1){const h=Math.max(4,Math.round(c.tMin/2));add("Échauffement",15);add("Seuil 1/2",h);add("Trot",3);add("Seuil 2/2",h);add("Retour au calme",10)}
-  else if(t===T&&c.kind!=="trail"&&!c.spec&&c.v===2){const n=Math.max(4,Math.round(c.tMin/3));add("Échauffement",15);reps(n,1.5,"Côte",1.5,"Descente en trottinant");add("Retour au calme",10)}
-  else if(t===T){add("Échauffement",15);add(c.kind==="trail"?"Montée soutenue":c.spec?"Allure course":"Seuil",c.tMin);add("Retour au calme",10)}
+  else if(t===T&&c.kind!=="trail"&&!c.spec&&c.v===2){const n=Math.max(4,Math.round(c.tMin/3));add("Échauffement",15);reps(n,1.5,"Côte",1.5,"Descente en trottinant",hill(7));add("Retour au calme",10)}
+  else if(t===T){add("Échauffement",15);add(c.kind==="trail"?"Montée soutenue":c.spec?"Allure course":"Seuil",c.tMin,c.kind==="trail"?hill(7):"");add("Retour au calme",10)}
   else if(t===I){
     add("Échauffement",15);
-    if(c.kind==="trail"){reps(c.reps,1.5,"Côte",1.5,"Descente en trottinant")}
+    if(c.kind==="trail"){reps(c.reps,1.5,"Côte",1.5,"Descente en trottinant",hill(8))}
     else if(profile&&profile.vma){
       if(profile.level==="debutant")reps(6,1,"Rapide",1.5,"Trot");
       else if(c.wl%2===0){for(let k=1;k<=2;k++){reps(8,.5,"Rapide",.5,"Trot");if(k<2)add("Récupération",3)}}
@@ -743,16 +794,18 @@ function segsOf(t,c0){
   return out.length?out:null;
 }
 function sessInfo(t,c){
-  const o=sessInfo0(t,c);try{if(o&&o.t!=="REST"&&o.t!=="STRENGTH"&&o.t!=="RACE"){const g=segsOf(t,c);if(g)o.seg=g}}catch(e){}return o;
+  const o=sessInfo0(t,c);try{if(o&&o.t!=="REST"&&o.t!=="STRENGTH"&&o.t!=="RACE"){const g=segsOf(t,c);if(g)o.seg=g;const tr=c.kind==="trail"||(c.kind==="mixte"&&(t===LG||(t===I&&c.mp===1)));if((tr&&t!==E)||(t===T&&!c.spec&&c.v===2))o.hill=1}}catch(e){}return o;
 }
+const hillZ=()=>{const z=hrZones().z[3];return "zone 4, "+z.lo+"–"+z.hi+" bpm"};
+const sessZ=x=>x&&x.hill&&x.t===I?4:SESSZ[x&&x.t];
 function sessInfo0(t,c){
   if(t==="REST")return {t:t};
   const K=c.kind,tr=K==="trail"||(K==="mixte"&&(t===LG||(t===I&&c.mp===1)));c={...c,kind:tr?"trail":"route"};
-  if(t===LG)return {t:t,m:c.longMin,d:"Échauffement 10 min très faciles (marche rapide puis trot lent), puis "+Math.max(5,c.longMin-15)+" min "+(c.kind==="trail"?"en terrain varié"+(c.dpl?" (environ "+c.dpl+" m D+)":"")+", marche rapide dans les fortes pentes, testez votre ravitaillement":"à allure facile"+(c.spec?", dont "+roundTo(c.longMin*0.3,5)+" min à allure course":"")+", hydratez-vous")+", retour au calme 5 min en trottant très lent puis marche. Si la FC dépasse la limite, ralentissez ou marchez"};
+  if(t===LG)return {t:t,m:c.longMin,d:"Échauffement 10 min très faciles (marche rapide puis trot lent), puis "+Math.max(5,c.longMin-15)+" min "+(c.kind==="trail"?"en terrain varié"+(c.dpl?" (environ "+c.dpl+" m D+)":"")+", dans les montées guidez-vous à l’effort (3 à 4/10) et à la FC (sous "+hrZones().z[1].hi+" bpm), pas à l’allure : marchez dès que ça dépasse, testez votre ravitaillement":"à allure facile"+(c.spec?", dont "+roundTo(c.longMin*0.3,5)+" min à allure course":"")+", hydratez-vous")+", retour au calme 5 min en trottant très lent puis marche. Si la FC dépasse la limite, ralentissez ou marchez"};
   if(t===E&&c.ev&&c.v===1)return {t:t,m:c.easyMin,d:"Échauffement 5 min très facile (marche rapide puis trot lent), puis "+Math.max(5,c.easyMin-16)+" min de footing facile, puis 6 lignes droites de 20 s en accélérant progressivement (jamais à fond) avec 40 s de trot entre chaque, retour au calme 5 min en marchant"};
   if(t===E&&c.ev&&c.v===2)return {t:t,m:c.easyMin,d:"Échauffement 5 min très facile, puis "+Math.max(5,c.easyMin-10)+" min de footing facile sur terrain vallonné (chemin ou côtes douces), FC en zone 2 : marchez dans les pentes si elle monte, retour au calme 5 min en marchant"};
   if(t===T&&c.kind!=="trail"&&!c.spec&&c.v===1){const h=Math.max(4,Math.round(c.tMin/2)),vm=profile&&profile.vma;return {t:t,m:25+2*h+3,d:"15 min d’échauffement, 2 × "+h+" min "+(vm?"à 85–88 % de la VMA ("+vk(.85)+"–"+vk(.88)+" km/h, soit "+vp(.88)+"–"+vp(.85)+" /km)":"à allure seuil")+" avec 3 min de trot entre les deux blocs, retour au calme 10 min (trot lent puis marche)"}}
-  if(t===T&&c.kind!=="trail"&&!c.spec&&c.v===2){const n=Math.max(4,Math.round(c.tMin/3));return {t:t,m:25+n*3,d:"15 min d’échauffement, travail en côte : "+n+" × 1 min 30 en côte (5 à 8 %) à effort soutenu, zone 4 de FC, descente en trottinant pour récupérer, retour au calme 10 min (trot lent puis marche)"}}
+  if(t===T&&c.kind!=="trail"&&!c.spec&&c.v===2){const n=Math.max(4,Math.round(c.tMin/3));return {t:t,m:25+n*3,d:"15 min d’échauffement, travail en côte : "+n+" × 1 min 30 en côte (5 à 8 %) à l’effort (7/10) et à la FC ("+hillZ()+" en haut de la côte), sans regarder l’allure, descente en trottinant pour récupérer, retour au calme 10 min (trot lent puis marche)"}}
   if(t===E)return {t:t,m:c.easyMin,d:"Échauffement 5 min très facile (marche rapide puis trot lent), puis "+Math.max(5,c.easyMin-10)+" min "+(c.kind==="trail"?"de footing facile sur chemin, terrain varié":"à allure conversationnelle (vous devez pouvoir parler)")+", retour au calme 5 min en marchant"};
   if(t===T&&profile&&profile.vma&&c.kind!=="trail"&&!c.spec)return {t:t,m:25+c.tMin,d:"15 min d’échauffement, "+c.tMin+" min à 85–88 % de la VMA ("+vk(.85)+"–"+vk(.88)+" km/h, soit "+vp(.88)+"–"+vp(.85)+" /km), retour au calme 10 min (trot lent puis marche)"};
   if(t===I&&profile&&profile.vma&&c.kind!=="trail"){
@@ -761,8 +814,8 @@ function sessInfo0(t,c){
       ?{t:t,m:45,d:"15 min d’échauffement, 2 séries de 8 × 30 s à 100–105 % de la VMA ("+vk(1)+"–"+vk(1.05)+" km/h, soit "+vp(1.05)+"–"+vp(1)+" /km) avec 30 s de trot, 3 min de récupération entre les séries, retour au calme 10 min (trot lent puis marche)"}
       :{t:t,m:25+c.reps*5,d:"15 min d’échauffement, "+Math.min(c.reps,6)+" × 3 min à 95 % de la VMA ("+vk(.95)+" km/h, soit "+vp(.95)+" /km), 2 min de trot, retour au calme 10 min (trot lent puis marche)"};
   }
-  if(t===T)return {t:t,m:25+c.tMin,d:"15 min d’échauffement, "+c.tMin+(c.kind==="trail"?" min en montée soutenue à effort constant":c.spec?" min à allure course":" min à allure seuil")+", retour au calme 10 min (trot lent puis marche)"};
-  if(t===I)return {t:t,m:25+c.reps*5,d:c.kind==="trail"?"15 min d’échauffement, "+c.reps+" côtes de 1 min 30 en montée soutenue, descente en trottinant, retour au calme 10 min (trot lent puis marche)":"15 min d’échauffement, "+c.reps+" × 3 min rapide / 2 min trot, retour au calme 10 min (trot lent puis marche)"};
+  if(t===T)return {t:t,m:25+c.tMin,d:"15 min d’échauffement, "+c.tMin+(c.kind==="trail"?" min en montée soutenue à effort constant (7/10), FC "+hillZ()+", sans regarder l’allure : marchez dans le très raide si la FC dépasse":c.spec?" min à allure course":" min à allure seuil")+", retour au calme 10 min (trot lent puis marche)"};
+  if(t===I)return {t:t,m:25+c.reps*5,d:c.kind==="trail"?"15 min d’échauffement, "+c.reps+" côtes de 1 min 30 à l’effort (8/10) et à la FC ("+hillZ()+" en haut de la côte), sans regarder l’allure, descente en trottinant jusqu’à repasser vers "+hrZones().z[1].hi+" bpm, retour au calme 10 min (trot lent puis marche)":"15 min d’échauffement, "+c.reps+" × 3 min rapide / 2 min trot, retour au calme 10 min (trot lent puis marche)"};
   if(t==="STRENGTH")return {t:t,m:30,d:"Gainage, squats, fentes, montées de marche, travail des descentes (quadriceps)"};
   return {t:t,m:0,d:"Échauffement 10 à 15 min, partez prudemment sur les 2 premiers km"};
 }
@@ -837,7 +890,7 @@ function applyAdapt(c,off){
   if(c.dpl)c.dpl=Math.max(0,Math.round(c.dpl*f/50)*50);
   c.adapt={f:f,reason:a.reason};
 }
-function weekPlan(off,raw){
+function weekPlan(off,raw,noDbf){
   const mon=mondayOf(new Date());mon.setDate(mon.getDate()+7*(off||0));
   const c=weekCtx(mon),n=profile.days,days={};
   if(!raw&&off>=1)applyAdapt(c,off);
@@ -881,6 +934,10 @@ function weekPlan(off,raw){
       days[d]=sessInfo(E,c);days[d].d+=" (allégée : autre activité ce jour-là)";days[d].x=x;
     }
   }
+  if(!raw&&!noDbf&&(off||0)>=0&&(off||0)<=1){
+    let A=null;try{A=dbfAdvice()}catch(e){}
+    if(A&&!A.keep&&A.off===(off||0)&&(A.k==="light"||A.k==="rest"))days[A.d]=dbfApply(days[A.d],A,c);
+  }
   return {days:days,ctx:c,mon:mon};
 }
 const pad2=n=>String(n).padStart(2,"0");
@@ -901,9 +958,10 @@ function hrZones(){
 function hrBands(){try{if(!profile)return null;const Z=hrZones().z;return Z.map((z,i)=>({from:z.lo,to:i===Z.length-1?z.hi+40:z.hi,color:z.color+"33"}))}catch(e){return null}}
 function zoneLegend(){try{return hrZones().z.map(z=>'<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+z.color+';margin:0 3px 0 8px"></span>Z'+z.n+" "+z.name+" "+z.lo+"–"+z.hi).join("")}catch(e){return ""}}
 function zoneOf(b){const Z=hrZones().z;return b<Z[0].lo?null:(Z.find(z=>b<z.hi)||Z[4])}
-const capFor=t=>{
+const capFor=(t,hill)=>{
   if(!SESSZ[t])return 0;
-  const z=hrZones().z,base=z[SESSZ[t]-1].hi,hc=profile&&+profile.hrCap;
+  /* côtes : la FC guide l’effort, alerte au milieu de la zone 5 */
+  const z=hrZones().z,base=hill&&t===I?Math.round((z[4].lo+z[4].hi)/2):z[SESSZ[t]-1].hi,hc=profile&&+profile.hrCap;
   return hc>=90?Math.max(90,Math.round(base+hc-z[1].hi)):base;
 };
 function autoCapTxt(){try{const z=hrZones().z;return "Valeur automatique actuelle : "+z[1].hi+" bpm (haut de la zone Endurance, 77 % de la FC max). Montez-la si vos sorties comptent beaucoup de côtes ; elle devient aussi l’alerte « FC max » proposée au départ."}catch(e){return ""}}
@@ -933,24 +991,29 @@ function paces(){
   const vm=profile&&profile.vma>0?profile.vma:0;
   if(!t10&&!vm)return null;
   const p10=t10?t10/10:3600/(vm*0.86);
+  if(vm){
+    /* la VMA mesurée cale toutes les allures, sauf si une sortie plus récente que le test montre mieux */
+    const pv=3600/(vm*0.86),nw=au&&(!profile.vmaDate||au.date>profile.vmaDate)&&au.t10/10<pv*0.99,p=nw?au.t10/10:pv;
+    return {p10:p,auto:nw?au:null,vma:vm,INTERVALS:Math.min(3600/(vm*0.97),nw?p*0.95:1e9),THRESHOLD:Math.min(3600/(vm*0.87),nw?p*1.03:1e9),EASY_RUN:nw?p*1.25:3600/(vm*0.65),LONG_RUN:nw?p*1.28:3600/(vm*0.62)};
+  }
   const o={p10:p10,auto:useAuto?au:null,INTERVALS:p10*0.95,THRESHOLD:p10*1.03,EASY_RUN:p10*1.25,LONG_RUN:p10*1.28};
-  if(vm){o.INTERVALS=3600/(vm*0.97);o.THRESHOLD=3600/(vm*0.87);if(!t10){o.EASY_RUN=3600/(vm*0.65);o.LONG_RUN=3600/(vm*0.62)}}
   return o;
 }
-function target(s,kind){
+function target(s,kind,hill){
   if(s==="REST"||s==="RACE"||s==="STRENGTH")return "";
-  const out=[],pc=paces(),H=hrZones(),n=SESSZ[s],Z=H.z[n-1];
-  if(pc&&kind!=="trail")out.push("Allure ≈ "+fmtP(pc[s])+" /km"+(s===I?" sur les fractions":"")+((s===E||s===LG)?" (allure max : pas plus vite que "+fmtP(pc.p10*1.2)+" /km)":""));
+  const out=[],pc=paces(),H=hrZones(),n=SESSZ[s],Z=H.z[(hill&&s===I?4:n)-1];
+  if(hill&&s!==LG){out.push("À l’effort ("+(s===I?8:7)+"/10) et à la FC, pas à l’allure");out.push("Zone 4 en haut de côte · FC "+Z.lo+"–"+Z.hi+" bpm");if(s===I)out.push("récupérez vers "+H.z[1].hi+" bpm en descente");return out.join(" · ")}
+  if(pc&&kind!=="trail"&&!hill)out.push("Allure ≈ "+fmtP(pc[s])+" /km"+(s===I?" sur les fractions":"")+((s===E||s===LG)?" (allure max : pas plus vite que "+fmtP(pc.p10*1.2)+" /km)":""));
   out.push("Zone "+n+" · FC "+Z.lo+"–"+Z.hi+" bpm, ne dépassez pas "+Z.hi);
   if(s===I)out.push("récupérez sous "+H.z[1].hi+" bpm");
-  if(kind==="trail")out.push("en terrain pentu, guidez-vous à la FC et à l’effort plutôt qu’à l’allure");
+  if(kind==="trail"||hill)out.push("en terrain pentu, guidez-vous à la FC et à l’effort plutôt qu’à l’allure");
   return out.join(" · ");
 }
 function renderZones(){
   const H=hrZones(),pc=paces(),ul=$("zones");ul.innerHTML="";
   const kind=weekPlan(0).ctx.kind;
   $("zinfo").textContent="FC max "+H.max+" bpm"+(H.est?" (estimée d’après l’âge)":"")+(H.rest?" · FC de repos "+H.rest+" bpm":"")+" · calcul par "+H.method+"."
-    +(pc&&pc.auto?" Allures mises à jour d\u2019après ta sortie du "+fmtDate(pc.auto.date)+" ("+dec(pc.auto.km)+" km en "+fmtT(pc.auto.sec)+").":"")+(pc?(kind==="trail"?" Allures sur le plat : en trail, suivez surtout la FC.":""):" Ajoutez un résultat récent ou un temps visé pour obtenir vos allures.");
+    +(pc&&pc.auto?" Allures mises à jour d\u2019après ta sortie du "+fmtDate(pc.auto.date)+" ("+dec(pc.auto.km)+" km en "+fmtT(pc.auto.sec)+").":pc&&pc.vma?" Allures calées sur votre VMA ("+dec(pc.vma)+" km/h).":"")+(pc?(kind==="trail"?" Allures sur le plat : en trail, suivez surtout la FC.":""):" Ajoutez un résultat récent ou un temps visé pour obtenir vos allures.");
   const P=[[1.4,null],[1.2,1.4],[1.08,1.2],[0.98,1.08],[0.88,0.97]];
   H.z.forEach((z,i)=>{
     const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");
@@ -971,6 +1034,7 @@ function weeklyInfo(){
   else if(a&&a.f>1){head="Charge augmentée de "+Math.round((a.f-1)*100)+" %.";why=" Raison : "+a.reason+"."}
   else{head="Charge inchangée.";why=" Votre charge récente est cohérente avec le plan."}
   if(c.xr)why+=" "+c.xr.name+" "+(c.xr.w===0?"cette semaine-là":"la semaine suivante")+" est prise en compte.";
+  if(vmaDue())why+=" Pensez au demi-Cooper pour remettre vos allures à jour.";
   const sm=weekSummary();
   return {head:head,why:why,vol:vol,sum:sm,text:sm+" Semaine prochaine : "+head.charAt(0).toLowerCase()+head.slice(1)+why+vol};
 }
@@ -1023,6 +1087,7 @@ function renderExtras(){
   ex.forEach(e=>{
     const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("button");
     a.textContent=fmtDate(e.date)+" · "+e.name+" · "+String(e.km).replace(".",",")+" km"+(e.dp?" · "+e.dp+" m D+":"");
+    {const es=raceEst({km:e.km,dplus:e.dp||0});if(es)a.textContent+=" · estimé "+fmtHM(es.t)}
     b.className="alt";b.textContent="Retirer";b.setAttribute("aria-label","Retirer "+e.name);
     b.onclick=()=>{profile.extra=profile.extra.filter(x=>x!==e&&!(x.date===e.date&&x.name===e.name));saveProfile();renderPlan()};
     li.append(a,b);ul.appendChild(li);
@@ -1055,20 +1120,22 @@ function renderVma(){
   if(!profile||!$("vma-card"))return;
   const v=profile.vma;
   $("vma-del").classList.toggle("hidden",!v);
-  if(!v){$("vma-info").textContent="Pas obligatoire. Si tu le fais, le fractionné et le seuil sont calés sur ta vitesse maximale aérobie, et des séances de VMA sont ajoutées à ton plan. Protocole : 6 minutes de course à fond sur terrain plat, après un échauffement."}
+  if(!v){$("vma-info").textContent="Courez 6 minutes le plus vite possible sur terrain plat : la distance en mètres ÷ 100 donne votre VMA (1 300 m = 13 km/h). Toutes vos allures sont alors calées dessus, des séances de VMA s’ajoutent au plan et l’appli estime votre temps sur l’objectif. À refaire toutes les 6 à 8 semaines."}
   else{
-    const old=profile.vmaDate&&(Date.now()-new Date(profile.vmaDate+"T00:00:00"))>56*DAY;
-    $("vma-info").textContent="VMA "+dec(v)+" km/h (test du "+(profile.vmaDate?fmtDate(profile.vmaDate):"?")+") · allure à 100 % : "+fmtP(3600/v)+" /km."+(old?" Test vieux de plus de 8 semaines : refais-le pour mettre ton plan à jour.":"");
+    const w=profile.vmaDate?Math.floor((new Date(today()+"T00:00:00")-new Date(profile.vmaDate+"T00:00:00"))/(7*DAY)):null,H=(profile.vmaHist||[]).slice(-5);
+    $("vma-info").textContent="VMA "+dec(v)+" km/h (test du "+(profile.vmaDate?fmtDate(profile.vmaDate):"?")+") · allure à 100 % : "+fmtP(3600/v)+" /km."
+      +(H.length>1?" Évolution : "+H.map(h=>dec(h.v)).join(" → ")+" km/h.":"")
+      +(w==null?"":w>=8?" Test vieux de "+w+" semaines : refaites-le pour remettre vos allures à jour.":w>=6?" Test fait il y a "+w+" semaines : c’est le bon moment pour le refaire.":" Prochain test conseillé à partir du "+fmtDate(iso(new Date(new Date(profile.vmaDate+"T12:00:00").getTime()+42*DAY)))+".");
   }
   $("vma-go").textContent=v?"Refaire le test avec le GPS":"Faire le test avec le GPS";
 }
 function vmaResult(distM){
   const v=distM/100;
-  if(!(v>=8&&v<=25)){vmaMsg("Résultat peu crédible ("+dec(v)+" km/h) : vérifie la distance ou recommence le test.");$("vma-res").classList.add("hidden");return}
+  if(!(v>=8&&v<=25)){vmaMsg("Résultat peu crédible ("+dec(v)+" km/h) : vérifiez la distance ou recommencez le test.");$("vma-res").classList.add("hidden");return}
   vmaPending=Math.round(v*10)/10;
   $("vma-save").textContent="Enregistrer ma VMA : "+dec(vmaPending)+" km/h";
   $("vma-res").classList.remove("hidden");
-  vmaMsg("Résultat : "+dec(vmaPending)+" km/h ("+Math.round(distM)+" m en 6 min). Enregistre-le pour recalculer ton plan.");
+  vmaMsg("Résultat : "+dec(vmaPending)+" km/h ("+Math.round(distM)+" m ÷ 100). Enregistrez-le pour recalculer vos allures.");
 }
 function vmaFinish(){
   vmaStopGps();
@@ -1108,27 +1175,272 @@ $("vma-hand").onclick=()=>{vmaStopGps();$("vma-run").classList.add("hidden");$("
 $("vma-ok").onclick=()=>{vmaResult(+$("vma-d").value||0)};
 $("vma-save").onclick=()=>{
   if(!(vmaPending>0))return;
-  profile.vma=vmaPending;profile.vmaDate=today();saveProfile();
+  const p0=paces(),v0=profile.vma;
+  profile.vma=vmaPending;profile.vmaDate=today();
+  profile.vmaHist=(profile.vmaHist||(v0?[{d:"",v:v0}]:[])).filter(h=>h.d!==today()).concat([{d:today(),v:vmaPending}]).slice(-20);
+  delete prefs.vmaSnz;persistP();saveProfile();
   $("vma-res").classList.add("hidden");$("vma-run").classList.add("hidden");$("vma-man").classList.add("hidden");
-  vmaMsg("VMA enregistrée : ton plan est recalculé.");_adKey="";renderPlan();
+  _adKey="";_arKey="";const p1=paces(),dl=(n,k)=>n+" "+(p0?fmtP(p0[k])+" → ":"")+fmtP(p1[k])+" /km";
+  vmaMsg("VMA enregistrée"+(v0?" ("+dec(v0)+" → "+dec(vmaPending)+" km/h)":"")+". Nouvelles allures : "+[dl("footing",E),dl("seuil",T),dl("fractionné",I)].join(", ")+".");renderPlan();renderVma();
 };
 $("vma-del").onclick=()=>{delete profile.vma;delete profile.vmaDate;saveProfile();vmaMsg("VMA effacée.");_adKey="";renderPlan()};
+/* ===== Débrief, adaptation du plan, FC max, estimation de l'objectif ===== */
+const DB_F=["Frais","Normale","Forte","Épuisé"],DB_P=["Aucune","Gêne légère","Douleur modérée","Douleur forte"];
+let cfmDbf=null,cfmFor=0;
+/* Champs fatigue et douleur ; renvoie une fonction qui lit les réponses (null si incomplet) */
+function dbfFields(box,init){
+  box.innerHTML="";const v={f:init&&init.f!=null?init.f:null,p:init&&init.p!=null?init.p:null};
+  const where=document.createElement("input");where.type="text";where.maxLength=40;where.placeholder="Où ? (ex. genou droit)";where.setAttribute("aria-label","Localisation de la douleur");where.value=init&&init.z||"";
+  const row=(lab,L,k)=>{
+    const t=document.createElement("div");t.className="dbl";t.textContent=lab;
+    const c=document.createElement("div");c.className="chips";c.setAttribute("role","group");c.setAttribute("aria-label",lab);
+    L.forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=n;b.setAttribute("aria-pressed",String(v[k]===i));
+      b.onclick=()=>{v[k]=i;[...c.children].forEach((q,j)=>q.setAttribute("aria-pressed",String(j===i)));where.classList.toggle("hidden",!(v.p>0))};c.appendChild(b)});
+    box.append(t,c);
+  };
+  row("Fatigue",DB_F,"f");row("Douleur",DB_P,"p");where.classList.toggle("hidden",!(v.p>0));box.append(where);
+  return ()=>v.f==null||v.p==null?null:Object.assign({f:v.f,p:v.p},v.p>0&&where.value.trim()?{z:where.value.trim()}:{});
+}
+const dbfText=s=>"Débrief : effort "+s.dbf.e+"/10 · "+["frais","fatigue normale","fatigue forte","épuisé"][s.dbf.f]+" · "+(s.dbf.p?DB_P[s.dbf.p].toLowerCase()+(s.dbf.z?" ("+s.dbf.z+")":""):"pas de douleur");
+let dbgS=null,dbgGet=null;
+function dbfOpen(s){
+  dbgS=s;$("dbg-s").textContent=(SPORTS[s.sport]||"Course")+" du "+fmtDate(s.date)+" · "+durText(s)+(s.km?" · "+dec(s.km)+" km":"");
+  $("dbg-e").value=s.rpe;$("dbg-ev").textContent=s.rpe;$("dbg-m").textContent="";dbgGet=dbfFields($("dbg-f"),s.dbf);$("dbg").classList.remove("hidden");
+}
+$("dbg-e").oninput=e=>$("dbg-ev").textContent=e.target.value;
+$("dbg-x").onclick=()=>$("dbg").classList.add("hidden");
+$("dbg-ok").onclick=()=>{
+  const d=dbgGet&&dbgGet();if(!d){$("dbg-m").textContent="Choisissez la fatigue et la douleur.";return}
+  const e=+$("dbg-e").value;dbgS.rpe=e;dbgS.dbf=Object.assign({e:e,t:Date.now()},d);persist();_adKey="";
+  $("dbg").classList.add("hidden");
+  if(!$("acts").classList.contains("hidden")){renderActs();const A=dbfAdvice();amsg("Débrief enregistré."+(A?" "+advText(A):""))}
+  else renderPlan();
+};
+/* Charge des autres sports (piscine, vélo…) sur n jours */
+function loadOther(n){const a=iso(new Date(Date.now()-n*DAY)),b=today();return Math.round(sessions.filter(x=>x.date>=a&&x.date<=b&&!isRun(x)).reduce((t,x)=>t+loadOf(x),0))}
+const dGap=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/DAY);
+/* Décision pour la prochaine séance : « same » (maintenue), « light » (allégée) ou « rest » (repos).
+   Points : fatigue (forte 2, épuisé 4) et effort très élevé, qui s'effacent d'un point par jour ; douleur ; charge tous sports. */
+function dbfAdvice(){
+  if(!profile||profile.free)return null;
+  const td=today(),lim=iso(new Date(Date.now()-14*DAY));
+  const past=sessions.filter(x=>x.date>=lim&&x.date<=td),runs=past.filter(isRun);
+  const from=runs.reduce((m,x)=>x.date>m?x.date:m,lim);
+  const L=past.filter(x=>x.dbf&&x.dbf.f!=null&&x.date>=from);
+  if(!L.length)return null;
+  const src=L.reduce((m,x)=>!m||x.date>m.date||(x.date===m.date&&(x.dbf.t||0)>(m.dbf.t||0))?x:m,null);
+  /* prochaine séance prévue : aujourd'hui si rien n'a encore été fait, sinon les jours suivants */
+  let nx=null;
+  for(let off=0;off<=1&&!nx;off++){
+    const W=weekPlan(off,false,true);
+    for(let d=1;d<=7&&!nx;d++){
+      const dd=new Date(W.mon);dd.setDate(dd.getDate()+d-1);const di=iso(dd);
+      if(di<td||W.days[d].t==="REST")continue;
+      if(di===td&&past.some(x=>x.date===td))continue;
+      nx={off:off,d:d,date:di,t:W.days[d].t,mon:W.mon};
+    }
+  }
+  if(!nx)return null;
+  /* une douleur plus récente l'emporte : on prend celle du dernier débrief (l'ancienne a pu passer) */
+  const why=[],pain=src.dbf.p;let ef=0,wf="";
+  L.forEach(x=>{
+    const g=Math.max(1,dGap(x.date,nx.date))-1,D=x.dbf;let a=[0,0,2,4][D.f],w=D.f===3?"épuisement":D.f===2?"fatigue forte":"";
+    let b=D.e>=10?2:D.e>=9?1:0;
+    if(!b&&D.e>=7&&isRun(x)){try{const k=Math.round((mondayOf(new Date(x.date+"T12:00:00"))-mondayOf(new Date()))/(7*DAY)),W=weekPlan(Math.min(0,k),true),t=W.days[((new Date(x.date+"T12:00:00").getDay()+6)%7)+1].t;if(t===E||t===LG){b=1;w+=(w?", ":"")+"séance facile ressentie dure"}}catch(e){}}
+    else if(b)w+=(w?", ":"")+"effort "+D.e+"/10";
+    const v=Math.max(0,a+b-g);if(v>ef){ef=v;wf=w}
+  });
+  let pts=ef;if(wf)why.push(wf);
+  if(pain){pts+=[0,1,3,6][pain];why.push(DB_P[pain].toLowerCase()+(src.dbf.z?" ("+src.dbf.z+")":""))}
+  const rc=recommend(E),old=sessions.some(x=>x.date<=iso(new Date(Date.now()-21*DAY)));
+  if(old&&rc.form>0){
+    if(rc.ratio>1.3){pts+=rc.ratio>1.5?2:1;why.push("charge de la semaine élevée, piscine et vélo compris (×"+dec(Math.round(rc.ratio*10)/10)+")")}
+    /* autres sports dans les 2 jours qui précèdent la séance, y compris ceux prévus */
+    const a=iso(new Date(new Date(nx.date+"T12:00:00").getTime()-2*DAY)),o=sessions.filter(x=>!isRun(x)&&x.date>=a&&x.date<nx.date).reduce((t,x)=>t+loadOf(x),0);
+    if(o>=200&&o>=rc.form*.4){pts+=1;why.push("grosse séance de vélo ou de piscine juste avant")}
+  }
+  const k=nx.t==="RACE"?"race":pain===3||pts>=4?"rest":pts>=2?(nx.t==="STRENGTH"?"rest":"light"):"same";
+  return {k:k,keep:!!src.dbf.keep,off:nx.off,d:nx.d,date:nx.date,t:nx.t,why:why,pain:pain,fat:src.dbf.f,src:src,pts:pts};
+}
+function dbfApply(x,A,c){
+  const why=A.why.join(", "),msg=(A.k==="rest"?"Repos à la place de « "+NAMES[A.t]+" »":"Séance allégée")+" d’après votre débrief : "+why+".";
+  let o;
+  if(A.k==="rest"||x.t==="STRENGTH")o={t:"REST",d:msg};
+  else if(x.t===LG)o=sessInfo(LG,{...c,longMin:roundTo(c.longMin*.7,5),dpl:Math.round((c.dpl||0)*.7/50)*50,spec:false});
+  else o=sessInfo(E,{...c,ev:0,easyMin:Math.max(20,roundTo(c.easyMin*.8,5))});
+  if(o.t!=="REST")o.d+=" ("+msg.charAt(0).toLowerCase()+msg.slice(1,-1)+")";
+  o.adj=msg;o.x=x.x||[];return o;
+}
+function advText(A){
+  const j=A.date===today()?"aujourd’hui":DN[A.d].toLowerCase()+" "+fmtDate(A.date).slice(0,5),n="« "+NAMES[A.t]+" » "+(A.date===today()?"d’":"de ")+j,w=A.why.length?" Raison : "+A.why.join(", ")+".":"";
+  if(A.k==="race")return A.pain>=2||A.fat>=2?"Course "+j+" : vous avez signalé "+A.why.join(", ")+". Reposez-vous d’ici là ; si la douleur persiste, demandez un avis médical avant de prendre le départ.":"Prochaine étape : votre course "+j+".";
+  if(A.keep&&A.k!=="same")return "Séance "+n+" maintenue à votre demande."+w;
+  return A.k==="rest"?"Séance "+n+" remplacée par du repos."+w:A.k==="light"?"Séance "+n+" allégée."+w:"Séance "+n+" maintenue."+(w?w.replace("Raison","À surveiller"):" Rien à signaler au débrief.");
+}
+/* FC tenue au moins 10 s, en écartant les pics aberrants. S = [[t ms, bpm, pas/min?], …] */
+function sustHr(S){
+  S=(S||[]).filter(p=>p&&isFinite(p[0])&&p[1]>=30&&p[1]<=220).sort((a,b)=>a[0]-b[0]);
+  const n=S.length,C=[];if(n<3)return 0;
+  for(let i=0,j=0;i<n;i++){
+    if(j<i)j=i;
+    let ok=true;while(j<n-1&&S[j][0]-S[i][0]<10000)j++;
+    if(S[j][0]-S[i][0]<10000||j-i<2)continue;
+    let m=999;for(let k=i;k<=j;k++){if(k>i&&S[k][0]-S[k-1][0]>10000){ok=false;break}if(S[k][1]<m)m=S[k][1]}
+    if(ok)C.push([m,i,j]);
+  }
+  C.sort((a,b)=>b[0]-a[0]);
+  const good=(i,j)=>{
+    /* hausse impossible (plus de 25 bpm en 10 s, ou 35 après un trou) dans la minute qui précède : capteur qui décroche */
+    let a=i;while(a>0&&S[i][0]-S[a-1][0]<=60000)a--;
+    for(let q=a+1;q<=j;q++){
+      if(S[q][0]-S[q-1][0]>10000&&S[q][1]-S[q-1][1]>35)return false;
+      for(let p=q-1;p>=a&&S[q][0]-S[p][0]<=10000;p--)if(S[q][1]-S[p][1]>25)return false;
+    }
+    /* chute brutale (plus de 25 bpm en 5 s) dans la minute qui suit */
+    for(let q=j+1;q<n&&S[q][0]-S[j][0]<=60000;q++)for(let p=q-1;p>=i&&S[q][0]-S[p][0]<=5000;p--)if(S[p][1]-S[q][1]>25)return false;
+    /* la montre confond la FC et la cadence de course : valeurs collées pendant 40 s, avant ou après */
+    const lock=(t0,t1)=>{let c=0,e=0;for(let q=0;q<n;q++){if(S[q][0]<t0||S[q][0]>t1||!(S[q][2]>0))continue;c++;if(Math.abs(S[q][1]-S[q][2])<=2)e++}return c>=6&&e/c>=.9};
+    return !(lock(S[i][0]-30000,S[j][0])||lock(S[i][0],S[j][0]+30000));
+  };
+  let tr=0;for(const w of C){if(good(w[1],w[2]))return w[0];if(++tr>4000)break}
+  return 0;
+}
+function hrPkOf(raw,sp){try{const r=isRun({sport:sp});return sustHr(raw.filter(p=>p.t&&p.hr>0).map(p=>[p.t,p.hr,r&&p.cad>0?(p.cad<120?p.cad*2:p.cad):0]))}catch(e){return 0}}
+/* Tout changement de FC max passe par ici ou par le formulaire : zones, alertes et plan sont recalculés */
+function setFcMax(v,src){
+  profile.fcmax=v;profile.fcmaxDate=today();profile.fcmaxSrc=src;saveProfile();_adKey="";_arKey="";delete prefs.fcSnz;persistP();
+  try{$("f-fcmax").value=v}catch(e){}
+  renderPlan();if(!$("stats").classList.contains("hidden"))renderStats();if(!$("prog").classList.contains("hidden"))renderProg();
+}
+/* Sortie récente dont la FC tenue 10 s dépasse la FC max */
+function fcProp(){
+  const mx=hrZones().max,lim=iso(new Date(Date.now()-120*DAY));
+  return sessions.filter(x=>x.hrPk>mx&&!x.hrNo&&!(x.tst&&!x.tstD)&&x.date>=lim&&x.date<=today()).reduce((m,x)=>!m||x.hrPk>m.hrPk?x:m,null);
+}
+const testOk=()=>{ /* pas de test en affûtage, semaine de course, ou si le débrief signale fatigue ou douleur */
+  const c=weekPlan(0,true).ctx;if(c.phase==="Affûtage"||c.phase==="Course"||c.xr)return false;
+  const A=dbfAdvice();return !(A&&(A.pain||A.fat>=2||A.k==="light"||A.k==="rest"));
+};
+function vmaDue(){
+  if(!profile||profile.free||(prefs.vmaSnz&&prefs.vmaSnz>today()))return null;
+  if(!profile.vma)return profile.level!=="debutant"&&testOk()?{w:0}:null;
+  if(!profile.vmaDate)return testOk()?{w:8}:null;
+  const w=Math.floor(dGap(profile.vmaDate,today())/7);return w>=6&&testOk()?{w:w}:null;
+}
+/* Jamais de baisse automatique : seulement une proposition de test */
+function fcDue(){
+  if(!profile||(prefs.fcSnz&&prefs.fcSnz>today()))return null;
+  if(!profile.free&&!testOk())return null;
+  const mx=hrZones().max;
+  if(!profile.fcmax)return {t:"Votre FC max ("+mx+" bpm) est seulement estimée d’après l’âge : l’écart réel peut dépasser 10 bpm. Un test guidé donnerait des zones justes."};
+  const lim=iso(new Date(Date.now()-60*DAY)),H=sessions.filter(x=>x.date>=lim&&x.date<=today()&&isRun(x)&&x.rpe>=9&&x.dbf&&x.dbf.e>=9).map(x=>x.hrPk||(traces[x.id]||[]).reduce((m,p)=>Math.max(m,p[3]||0),0)).filter(v=>v>0);
+  if(H.length>=3&&Math.max(...H)<=mx-10)return {t:"Sur vos "+H.length+" dernières sorties à fond, la FC n’a pas dépassé "+Math.max(...H)+" bpm, pour une FC max réglée à "+mx+". Elle est peut-être trop haute : un test guidé permet de le vérifier. L’appli ne la baisse jamais toute seule."};
+  if(profile.fcmaxDate&&dGap(profile.fcmaxDate,today())>365)return {t:"Votre FC max ("+mx+" bpm) date de plus d’un an. Un test guidé permet de la vérifier."};
+  return null;
+}
+function renderCoach(){
+  const box=$("coach");if(!box)return;box.innerHTML="";if(!profile)return;
+  const card=(cls,h,t,btns)=>{
+    const c=document.createElement("div");c.className="card "+cls;const a=document.createElement("h2");a.textContent=h;const p=document.createElement("p");p.textContent=t;c.append(a,p);
+    btns.forEach(([n,f,alt])=>{const b=document.createElement("button");b.type="button";if(alt)b.className="alt";b.textContent=n;b.onclick=f;c.appendChild(b)});box.appendChild(c);return c;
+  };
+  const go=(id)=>{show("prof");const e=$(id);if(e)e.scrollIntoView({block:"start"})},td=today(),snz=(k,n)=>{prefs[k]=iso(new Date(Date.now()+n*DAY));persistP();renderPlan()};
+  /* 1. débrief en attente (3 derniers jours) */
+  const w=sessions.filter(x=>x.date<=td&&x.date>=iso(new Date(Date.now()-2*DAY))&&!x.dbf).sort((a,b)=>a.date!==b.date?(a.date<b.date?1:-1):(b.ts||0)-(a.ts||0))[0];
+  if(w)card("","Comment s’est passée votre sortie ?",(SPORTS[w.sport]||"Course")+" du "+fmtDate(w.date).slice(0,5)+" · "+durText(w)+(w.km?" · "+dec(w.km)+" km":"")+". Effort, fatigue, douleur : 10 secondes pour adapter la suite.",[["Faire le débrief",()=>dbfOpen(w)],["Ignorer",()=>{w.dbf={skip:1};persist();renderPlan()},1]]);
+  /* 2. décision */
+  const A=dbfAdvice();
+  if(A&&(dGap(A.src.date,td)<=1||A.k!=="same")){
+    const B=[["Modifier le débrief",()=>dbfOpen(A.src),1]];
+    if(A.k==="light"||A.k==="rest")B.unshift([A.keep?"Appliquer l’ajustement":"Garder la séance prévue",()=>{if(A.keep)delete A.src.dbf.keep;else A.src.dbf.keep=1;persist();renderPlan()},1]);
+    card(A.k==="rest"||(A.k==="race"&&A.pain>=2)?"warnc":A.k==="light"?"amb":"okc","Votre prochaine séance",advText(A)+(A.pain>=2?" Tant que la douleur dure, mettez le débrief à jour ; si elle persiste plus de quelques jours ou s’aggrave, consultez un médecin ou un kiné.":""),B);
+  }
+  /* 3. résultat du test de FC max, ou nouvelle FC max mesurée */
+  const T0=sessions.filter(x=>x.tst==="fcmax"&&!x.tstD&&x.date>=iso(new Date(Date.now()-30*DAY))).pop(),mx=hrZones().max,est=!profile.fcmax;
+  if(T0){
+    const done=()=>{T0.tstD=1;if(T0.hrPk>mx)T0.hrNo=1;persist()};
+    if(!T0.hrPk)card("amb","Test de FC max","Aucune FC exploitable reçue pour le test du "+fmtDate(T0.date).slice(0,5)+". Si votre montre l’a enregistrée, synchronisez-la : le résultat s’affichera ici.",[["Fermer",()=>{done();renderPlan()},1]]);
+    else{
+      const v=T0.hrPk,b=[["Adopter "+v+" bpm",()=>{done();delete T0.hrNo;persist();setFcMax(v,"test guidé du "+fmtDate(T0.date))}]];
+      b.push([est?"Garder l’estimation ("+mx+")":"Garder "+mx+" bpm",()=>{done();renderPlan()},1]);
+      card(v>mx?"warnc":"amb","Résultat du test de FC max","FC tenue au moins 10 s : "+v+" bpm"+(v>mx?", au-dessus de votre FC max actuelle ("+mx+").":v===mx?", égale à votre FC max actuelle.":", sous votre FC max "+(est?"estimée":"actuelle")+" ("+mx+"). N’adoptez cette valeur que si vous avez vraiment fini à fond : sinon le test sous-estime votre FC max.")+(v===mx?"":" Rien ne change sans votre accord."),v===mx?[["OK",()=>{done();setFcMax(v,"test guidé du "+fmtDate(T0.date))}]]:b);
+    }
+  }
+  const P=fcProp();
+  if(P){
+    const odd=P.hrPk>Math.round(208-.7*profile.age)+20;
+    card("warnc","Nouvelle FC max ?","Le "+fmtDate(P.date).slice(0,5)+" ("+(SPORTS[P.sport]||"Course")+"), votre FC est restée à "+P.hrPk+" bpm ou plus pendant au moins 10 s. Votre FC max "+(est?"estimée":"réglée")+" est de "+mx+" bpm. Les pics brusques sont déjà écartés."+(odd?" Cette valeur est inhabituelle pour votre âge : vérifiez que le capteur était bien en place.":""),[
+      ["Adopter "+P.hrPk+" bpm et recalculer mes zones",()=>setFcMax(P.hrPk,"sortie du "+fmtDate(P.date))],
+      ["Ignorer cette mesure",()=>{sessions.forEach(x=>{if(x.id===P.id)x.hrNo=1});persist();renderPlan()},1]]);
+  }
+  /* 4. un seul rappel de test à la fois */
+  const V=vmaDue(),F0=!V&&!T0&&!P?fcDue():null;
+  if(V)card("","Test demi-Cooper",V.w?"Votre dernier test VMA date de "+V.w+" semaines : "+(V.w>=8?"refaites-le":"c’est le moment de le refaire (toutes les 6 à 8 semaines)")+". 6 minutes à fond sur du plat, à la place d’une séance de fractionné ou de seuil ; distance en mètres ÷ 100 = VMA, et vos allures sont recalculées.":"6 minutes à fond sur du plat : distance en mètres ÷ 100 = VMA. Vos allures seront calées dessus et l’appli pourra estimer votre temps sur l’objectif.",[["Aller au test",()=>go("vma-card")],["Me le rappeler dans une semaine",()=>snz("vmaSnz",7),1]]);
+  if(F0)card("","Vérifier votre FC max",F0.t,[["Voir le test guidé",()=>go("fct-card")],["Plus tard (30 jours)",()=>snz("fcSnz",30),1]]);
+}
+/* Test de FC max guidé : une séance en direct avec étapes annoncées */
+function renderFct(){
+  if(!profile||!$("fct-card"))return;const H=hrZones();
+  $("fct-info").textContent="FC max actuelle : "+H.max+" bpm"+(H.est?" (estimée d’après l’âge)":(profile.fcmaxSrc?" ("+profile.fcmaxSrc+(profile.fcmaxSrc.indexOf("du ")<0&&profile.fcmaxDate?", le "+fmtDate(profile.fcmaxDate):"")+")":""))+". Environ 45 min, sur une côte régulière. Le résultat est proposé à la fin, à vous de le valider.";
+}
+function fctReset(){$("fct-box").classList.add("hidden");$("fct-go").classList.remove("hidden");$("fct-ok").checked=false;$("fct-start").disabled=true}
+$("fct-go").onclick=()=>{
+  $("fct-box").classList.remove("hidden");$("fct-go").classList.add("hidden");$("fct-ok").checked=false;$("fct-start").disabled=true;
+  const A=dbfAdvice();$("fct-msg").textContent=A&&(A.pain||A.fat>=2)?"Votre dernier débrief signale "+(A.pain?"une douleur":"une fatigue forte")+" : reportez ce test.":"";
+};
+$("fct-ok").onchange=()=>{$("fct-start").disabled=!$("fct-ok").checked};
+$("fct-x").onclick=()=>{fctReset();$("fct-msg").textContent=""};
+const fctSegs=w=>[["Échauffement",w*60,"progressif, finissez par 3 accélérations de 20 s"],["Montée 1/3",120,"effort 7/10"],["Descente très lente",120],["Montée 2/3",150,"effort 8–9/10"],["Descente très lente",180],["Montée 3/3",180,"de plus en plus fort, dernière minute à fond"],["Retour au calme",600,"trot lent puis marche"]];
+$("fct-start").onclick=()=>{
+  if(!$("fct-ok").checked)return;
+  const S=fctSegs(+$("fct-w").value||20);fctReset();$("fct-msg").textContent="";
+  liveSport="RUN_TRAIL";$("l-sport").value=liveSport;setUnits();$("l-recap").value="0";$("l-keep").checked=true;$("l-maxpace").value="";$("l-cap").value="";
+  $("l-dur").value=Math.ceil(S.reduce((a,x)=>a+x[1],0)/60);liveSegs=S;liveTst="fcmax";
+  $("livetgt").textContent="Test de FC max · connectez d’abord la ceinture ou la montre (FC). Arrêtez tout de suite en cas de douleur dans la poitrine, malaise ou vertige.";
+  liveLoad();livePre(true);show("live");
+};
+/* Temps estimé sur l'objectif : fraction de VMA tenable selon la durée (Péronnet-Thibault), distance en km-effort (100 m D+ = 1 km) */
+function refVma(){
+  const au=autoRef(),v10=t=>36000/t/.86;
+  if(profile.vma>0){if(au&&profile.vmaDate&&au.date>profile.vmaDate&&v10(au.t10)>profile.vma*1.01)return {v:v10(au.t10),s:"votre sortie du "+fmtDate(au.date)};return {v:profile.vma,s:"votre VMA ("+dec(profile.vma)+" km/h)"}}
+  const r=profile.res,tr=r?r.sec*Math.pow(10/r.km,1.06):null;
+  if(au&&(!tr||au.t10<tr*.99))return {v:v10(au.t10),s:"votre sortie du "+fmtDate(au.date)+", sans test VMA",x:1};
+  return tr?{v:v10(tr),s:"votre meilleur résultat récent, sans test VMA",x:1}:null;
+}
+function raceEst(g){
+  const R=refVma();if(!R||!(g.km>0))return null;
+  const ie={debutant:.075,inter:.065,confirme:.055}[profile.level]||.065,k=effKm(g),tech=(g.dplus||0)/g.km>=15?1.05:1;
+  let t=k/(R.v*.8)*60,f=.8;
+  for(let i=0;i<40;i++){f=Math.max(.5,Math.min(1,1-ie*Math.log(Math.max(1,t/7))));t=k/(R.v*f)*60*tech}
+  return {t:t*60,lo:t*60*.95,hi:t*60*1.07,f:f,k:k,src:R.s,x:R.x};
+}
+const fmtHM=s=>{const m=Math.round(s/60);return m>=60?Math.floor(m/60)+" h "+pad2(m%60):m+" min"};
+function estText(g){
+  const e=raceEst(g);if(!e)return "Temps estimé : faites le test demi-Cooper (onglet Profil) pour l’obtenir.";
+  let t="⏱ Temps estimé à votre forme actuelle : "+fmtHM(e.t)+" (entre "+fmtHM(e.lo)+" et "+fmtHM(e.hi)+"), d’après "+e.src+", "+dec(g.km)+" km"+(g.dplus?" et "+g.dplus+" m D+ ("+dec(Math.round(e.k*10)/10)+" km-effort)":"")+".";
+  if(g.sec){const q=g.sec/e.t;t+=" Temps visé "+fmtHM(g.sec)+" : "+(q>=1.1?"prudent, vous avez de la marge.":q>=.97?"réaliste.":q>=.9?"ambitieux, il faudra progresser d’ici là.":"très ambitieux par rapport à votre niveau actuel : gardez un objectif de repli.")}
+  if(e.x)t+=" Le demi-Cooper donnera une estimation plus fiable.";
+  return t;
+}
+
 function renderPlan(){
+  try{renderCoach()}catch(e){}
   if(profile&&profile.free){
+    try{renderZones();renderVma();renderFct()}catch(e){}
     $("sess").textContent="Enregistrer une activité";$("why").textContent="Mode sans objectif : pas de coaching, vos sorties sont simplement enregistrées (GPS, cardio, altitude, suivi en direct).";
     $("tgt").textContent="";$("go").textContent="Démarrer l’enregistrement";
     $("sub").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
     $("today").style.setProperty("--tc","#2F6BFF");return;
   }
-  const W=weekPlan(),plan=W.days,planned=plan[todayIdx()].t,r=recommend(planned);
+  const W=weekPlan(),plan=W.days,planned=plan[todayIdx()].t,adj=plan[todayIdx()].adj,r=recommend(planned,adj);
   $("sess").textContent=(W.ctx.kind==="trail"?"Trail":W.ctx.kind==="mixte"?"Course mixte":"Course route")+" : "+NAMES[r.session];
-  $("why").textContent=r.session!==planned?"Séance allégée : votre charge sur 7 jours dépasse 1,5 fois votre moyenne.":planned==="REST"?"Jour de repos prévu dans votre semaine.":"Séance prévue dans votre semaine.";
+  $("why").textContent=adj?adj:r.session!==planned?"Séance allégée : votre charge sur 7 jours dépasse 1,5 fois votre moyenne.":planned==="REST"?"Jour de repos prévu dans votre semaine.":"Séance prévue dans votre semaine.";
   const info=r.session===planned?plan[todayIdx()]:sessInfo(r.session,W.ctx);
-  $("tgt").textContent=[info.m?info.m+" min":"",info.d,target(r.session,W.ctx.kind)].filter(Boolean).join(" · ");
+  $("tgt").textContent=[info.m?info.m+" min":"",info.d,target(r.session,W.ctx.kind,info.hill)].filter(Boolean).join(" · ");
   if(planned==="RACE")$("sess").textContent="Jour de course : "+goalName();
   {let lb=$("lr-trace");if(!lb){lb=document.createElement("div");lb.id="lr-trace";$("tgt").insertAdjacentElement("afterend",lb)}
    lb.innerHTML="";if(planned==="LONG_RUN"||r.session==="LONG_RUN"){const bx=lrBox(today(),renderPlan);bx.style.marginTop="8px";lb.appendChild(bx)}}
-  renderGoal(W);renderZones();renderVma();renderExtras();planWeekly();
+  renderGoal(W);renderZones();renderVma();renderFct();renderExtras();planWeekly();
   $("today").style.setProperty("--tc",TCOL[r.session]||"#2F6BFF");
   $("sub").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
   $("go").textContent=r.session==="REST"?"Courir quand même":"Démarrer la séance";
@@ -1144,7 +1456,7 @@ function renderPlan(){
   const off=+$("mv-w").value,pl=weekPlan(off).days;
   for(let d=1;d<=7;d++){
     const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");
-    a.textContent=DN[d];a.prepend(dot(pl[d].t));b.textContent=dayText(pl[d]);
+    a.textContent=DN[d];a.prepend(dot(pl[d].t));b.textContent=dayText(pl[d])+(pl[d].adj?pl[d].t==="REST"?" (débrief)":" (allégée)":"");
     if(off===0&&d===todayIdx()){a.style.fontWeight=b.style.fontWeight="700";li.className="today"}else b.className="mute";
     {const dm=mondayOf(new Date());dm.setDate(dm.getDate()+off*7+d-1);const di=iso(dm);
      const fs=di<=today()?sessions.filter(x=>x.date===di):[];
@@ -1155,7 +1467,8 @@ function renderPlan(){
   renderMover();
   const c7=new Date();c7.setDate(c7.getDate()-7);const cs=c7.toLocaleDateString("sv-SE");
   const k7=sessions.filter(s=>s.date>=cs&&s.date<=today()).reduce((a,s)=>a+(s.kcal||0),0);
-  $("load").textContent="7 derniers jours : "+r.fatigue+" · moyenne hebdo sur 28 jours : "+r.form+" · ratio "+r.ratio.toFixed(2).replace(".",",")+(k7?" · dépense ≈ "+k7+" kcal":"");
+  const lx=loadOther(7);
+  $("load").textContent="7 derniers jours : "+r.fatigue+(lx?" (dont "+lx+" hors course : piscine, vélo…)":"")+" · moyenne hebdo sur 28 jours : "+r.form+" · ratio "+r.ratio.toFixed(2).replace(".",",")+(k7?" · dépense ≈ "+k7+" kcal":"");
 }
 
 function show(id){
@@ -1168,6 +1481,7 @@ function show(id){
   if(id==="stats")renderStats();
   if(id==="prog")renderProg();
   if(id==="acts")renderActs();
+  if(id==="prof"&&profile)try{renderZones();renderVma();renderFct()}catch(e){}
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{if(liveOn){if(b.dataset.t!=="live")openCfm();return}show(b.dataset.t)});
 
@@ -1179,7 +1493,11 @@ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{if(liveOn){if(b.data
    "f-gd":"Distance de votre course cible. « Autre » permet de saisir km et dénivelé.",
    "f-gdate":"Date de la course : le plan se construit à rebours à partir d’elle (montée en charge puis affûtage).",
    "f-hrcap":"FC à ne pas dépasser en endurance : si elle vous paraît trop basse (beaucoup de côtes, le cardio monte vite), fixez votre valeur. Elle décale aussi les alertes des autres séances. Vide = calcul automatique.",
-   "f-fcmax":"Fréquence cardiaque maximale : sert aux zones et aux alertes. Estimée si vous ne la connaissez pas.",
+   "f-fcmax":"Fréquence cardiaque maximale : sert aux zones et aux alertes. Estimée d’après l’âge si vous ne la connaissez pas. Si une sortie la dépasse pendant au moins 10 s, l’appli propose la nouvelle valeur ; elle ne la baisse jamais seule. Un test guidé est dans l’onglet Profil.",
+   "rpe":"Effort global de la sortie : 1–2 très facile, 3–4 facile (vous pouvez parler), 5–6 modéré, 7–8 dur, 9–10 maximal. Il compte dans la charge, et le débrief décide si la séance suivante est maintenue, allégée ou remplacée par du repos.",
+   "dbg-e":"Effort global de la sortie : 1–2 très facile, 3–4 facile (vous pouvez parler), 5–6 modéré, 7–8 dur, 9–10 maximal. Il remplace l’intensité (RPE) de la séance.",
+   "vma-d":"Distance courue en 6 minutes à fond, sur terrain plat. VMA (km/h) = distance en mètres ÷ 100 : 1 300 m donnent 13 km/h.",
+   "fct-w":"15 min suffisent s’il fait doux ; 20 min par temps froid ou si vous vous mettez en route lentement.",
    "l-sport":"Type d’activité de cette sortie, préréglé sur votre objectif. Le VTT, le gravel et le vélo affichent la vitesse en km/h ; l’équitation, le home trainer et « Autre » sont proposés aussi.",
    "l-rgpx":"Charge un parcours GPX : il apparaît en bleu sur la carte (et sur la page de suivi des proches), votre tracé fait est en rouge.",
    "l-turn":"Quand vous suivez un parcours GPX, l’appli affiche et fait vibrer à l’approche d’un virage : 1 vibration = à droite, 2 = à gauche. Les virages sont déduits de la forme du tracé (pas de nom de rue).",
@@ -1213,6 +1531,7 @@ let prefs={};try{prefs=JSON.parse(localStorage.getItem(QKEY))||{}}catch(e){}
 const persistP=()=>{try{localStorage.setItem(QKEY,JSON.stringify(prefs))}catch(e){}};
 const NAT=()=>typeof window.AndroidTrack!=="undefined"&&window.AndroidTrack;
 let liveOn=false,t0=0,pollId=null,clockId=null,gWatch=null,lock=null,nIdx=0;
+let hrT=[],liveTst="";
 let gRaw=[],gDist=0,gGain=0,gBase=null,gEle=[],hrSamples=[],lastHr=0,splits=[],nextRec=0,lastPt=null,lastRecapT=0,recapTimer=null;
 let doneT=0,doneLayers=[];
 let fT=null,turnIdx=0,turnSaid=-1,turnSaid2=-1,rotAcc=0,refNext=1e9,liveSegs=null,segB=[],segIdx=0,lmap=null,lline=null,lmark=null,follow=true,liveCapHr=0,maxPaceS=0,recapKm=0,lastVib=0;
@@ -1239,7 +1558,7 @@ function keepScreen(on){
   try{window.AndroidBle&&AndroidBle.keepScreen(on)}catch(e){}
   try{if(on){navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>lock=l).catch(()=>{})}else{lock&&lock.release();lock=null}}catch(e){}
 }
-function saveLive(){if(!liveOn)return;try{localStorage.setItem(LKEY,JSON.stringify({t0:t0,sport:liveSport,recap:recapKm,maxPace:$("l-maxpace").value,cap:liveCapHr,dur:$("l-dur").value,live:prefs.liveId||"",tgt:$("livetgt").textContent,seg:liveSegs}))}catch(e){}}
+function saveLive(){if(!liveOn)return;try{localStorage.setItem(LKEY,JSON.stringify({t0:t0,sport:liveSport,recap:recapKm,maxPace:$("l-maxpace").value,cap:liveCapHr,dur:$("l-dur").value,live:prefs.liveId||"",tgt:$("livetgt").textContent,seg:liveSegs,tst:liveTst}))}catch(e){}}
 let liveSport="RUN_ROUTE",targetMin=0,targetShown=false;
 
 /* ===== Parcours GPX à suivre ===== */
@@ -1507,7 +1826,7 @@ $("lrec").onclick=()=>{follow=true;clearTimeout(fT);rotApply();if(lmap&&lmark){l
 
 function resetLive(){
   pwE=null;pwSum=0;pwDt=0;if(!trOn){$("tpw").classList.add("hidden");$("gpw").textContent="--";$("tpwl").textContent="Puissance"}
-  turnIdx=0;turnSaid=-1;turnSaid2=-1;hdgOk=false;gRaw=[];gDist=0;gGain=0;gBase=null;gEle=[];hrSamples=[];lastHr=0;lowSince=0;lowFired=false;trPw=[];trCad=[];trRaw=[];trDist=0;trLastT=0;splits=[];lastPt=null;nIdx=0;nextRec=recapKm||0;
+  turnIdx=0;turnSaid=-1;turnSaid2=-1;hdgOk=false;gRaw=[];gDist=0;gGain=0;gBase=null;gEle=[];hrSamples=[];hrT=[];lastHr=0;lowSince=0;lowFired=false;trPw=[];trCad=[];trRaw=[];trDist=0;trLastT=0;splits=[];lastPt=null;nIdx=0;nextRec=recapKm||0;
   ["gdist","gdp"].forEach(i=>$(i).textContent=i==="gdist"?"0,00":"0");
   $("gpace").textContent=$("gavg").textContent=$("hr").textContent=$("gsl").textContent="--";$("hrz").textContent="";
   $("lrecap").classList.add("hidden");setBad();
@@ -1617,7 +1936,7 @@ function segInit(){
   segB=[];let a=0;(liveSegs||[]).forEach(g=>{a+=g[1];segB.push(a)});
   const s=Math.floor((Date.now()-t0)/1000);segIdx=0;while(segIdx<segB.length&&s>=segB[segIdx])segIdx++;
 }
-const segTxt=g=>g[0]+" · "+(g[1]>=60?(g[1]%60?Math.floor(g[1]/60)+" min "+g[1]%60+" s":Math.floor(g[1]/60)+" min"):g[1]+" s");
+const segTxt=g=>g[0]+(g[2]?" ("+g[2]+")":"")+" · "+(g[1]>=60?(g[1]%60?Math.floor(g[1]/60)+" min "+g[1]%60+" s":Math.floor(g[1]/60)+" min"):g[1]+" s");
 function segCheck(s){
   if(!liveSegs||!liveOn)return;
   let ch=false;while(segIdx<segB.length&&s>=segB[segIdx]){segIdx++;ch=true}
@@ -1661,15 +1980,15 @@ function startSession(){
   if(profile.free){
     liveSport=prefs.sport||"RUN_ROUTE";$("l-sport").value=liveSport;setUnits();
     $("l-recap").value=String(prefs.recap||0);$("l-keep").checked=!!prefs.keep;$("l-maxpace").value="";$("l-cap").value="";$("l-dur").value="";
-    $("livetgt").textContent="Enregistrement libre";liveSegs=null;
+    $("livetgt").textContent="Enregistrement libre";liveSegs=null;liveTst="";
     liveLoad();livePre(true);show("live");return;
   }
-  const W=weekPlan(0),t=recommend(W.days[todayIdx()].t).session;
+  const W=weekPlan(0),t=recommend(W.days[todayIdx()].t,W.days[todayIdx()].adj).session;liveTst="";
   liveSport=profile.free?(prefs.sport||"RUN_ROUTE"):(W.ctx.kind==="trail"?"RUN_TRAIL":W.ctx.kind==="mixte"?"RUN_MIXED":"RUN_ROUTE");$("l-sport").value=liveSport;setUnits();
   $("l-recap").value=String(prefs.recap||0);$("l-keep").checked=!!prefs.keep;$("l-maxpace").value="";
-  $("l-cap").value=capFor(t)||"";
   const planned=W.days[todayIdx()].t,inf=t===planned?W.days[todayIdx()]:sessInfo(t,W.ctx),pm=inf&&inf.m;$("l-dur").value=t!=="REST"&&pm>0?pm:"";
-  const tt=t==="REST"?"restez en zone 2":target(t,W.ctx.kind);
+  $("l-cap").value=capFor(t,inf&&inf.hill)||"";
+  const tt=t==="REST"?"restez en zone 2":target(t,W.ctx.kind,inf&&inf.hill);
   $("livetgt").textContent=NAMES[t]+(tt?" · "+tt:"");
   liveSegs=t!=="REST"&&inf&&inf.seg?inf.seg:null;
   if(t==="LONG_RUN"){const lr=lrGet()[today()];if(lr){try{localStorage.setItem("coach_route",JSON.stringify(lr));localStorage.setItem("coach_routeon","1");loadRoute();routeInfo()}catch(e){}}}
@@ -1878,7 +2197,7 @@ function resumeLive(){
   let run=false;try{run=n.running()}catch(e){}
   if(!st||!run){if(st&&!run&&n.count&&n.count()>20){/* service arrêté mais données encore là */}else{if(!run)try{localStorage.removeItem(LKEY)}catch(e){}return}}
   t0=st.t0;liveSport=st.sport||"RUN_ROUTE";liveOn=true;
-  $("l-recap").value=String(st.recap||0);$("l-maxpace").value=st.maxPace||"";$("l-cap").value=st.cap||"";$("l-dur").value=st.dur||"";targetMin=+st.dur||0;targetShown=targetMin>0&&(Date.now()-t0)/60000>=targetMin;$("livetgt").textContent=st.tgt||"";liveSegs=Array.isArray(st.seg)?st.seg:null;
+  $("l-recap").value=String(st.recap||0);$("l-maxpace").value=st.maxPace||"";$("l-cap").value=st.cap||"";$("l-dur").value=st.dur||"";targetMin=+st.dur||0;targetShown=targetMin>0&&(Date.now()-t0)/60000>=targetMin;$("livetgt").textContent=st.tgt||"";liveSegs=Array.isArray(st.seg)?st.seg:null;liveTst=st.tst||"";
   $("l-keep").checked=!!prefs.keep;
   recapKm=+st.recap||0;maxPaceS=parsePace(st.maxPace);liveCapHr=+st.cap||0;
   if(st.live)prefs.liveId=st.live;liveLoad();livePre(false);resetLive();segInit();refInit();foldApply();show("live");setFull(true);liveMap();poll();startTimers();liveApply();
@@ -1891,6 +2210,7 @@ function openCfm(){
   const hh=$("rpe-hint");hh.textContent="";
   if(hrSamples.length>=30){const a=Math.round(hrSamples.reduce((x,y)=>x+y,0)/hrSamples.length),r=rpeFromHr(a);$("rpe").value=r;$("rpev").textContent=r;hh.textContent="Proposé d’après votre FC moyenne ("+a+" bpm) : ajustez si besoin."}
   $("cfm-sum").textContent=clock(s)+" · "+(gDist/1000).toFixed(2).replace(".",",")+" km · D+ "+Math.round(gGain)+" m"+(gDist>50?" · "+PV(s/(gDist/1000))+" "+PU():"");
+  if(!cfmDbf||cfmFor!==t0){cfmFor=t0;cfmDbf=dbfFields($("cfm-dbf"),null)}
   $("cfm-msg").textContent="";$("cfm-save").disabled=false;$("cfm").classList.remove("hidden");
 }
 $("end").onclick=openCfm;
@@ -1961,6 +2281,9 @@ $("cfm-save").onclick=async()=>{
   const avg=hrSamples.length?Math.round(hrSamples.reduce((a,b)=>a+b,0)/hrSamples.length):0;
   const hasG=gRaw.length>=5&&gDist>=50;
   const rec={id:uid(),date:new Date(t0).toLocaleDateString("sv-SE"),sport:liveSport,min:min,sec:sec,ts:t0,rpe:rpe,hr:avg,kcal:kcalFor(min,rpe,hasG?gDist/1000/(Math.max(1,min)/60):0)};
+  {const d=cfmDbf&&cfmDbf();if(d)rec.dbf=Object.assign({e:rpe,t:Date.now()},d)}
+  {let H=hrT;try{const n=NAT();if(n&&n.hrLog){const l=JSON.parse(n.hrLog());if(l.length>H.length)H=l}}catch(e){}const k=sustHr(H);if(k)rec.hrPk=k}
+  if(liveTst)rec.tst=liveTst;
   if(trPw.length>=10){rec.pw=Math.round(trPw.reduce((a,b)=>a+b,0)/trPw.length);if(trCad.length)rec.cad=Math.round(trCad.reduce((a,b)=>a+b,0)/trCad.length);if(!hasG&&trDist>=100){rec.km=Math.round(trDist/100)/10}}
   if(!(rec.pw>0)&&pwDt>=60&&pwSum>0){rec.pw=Math.round(pwSum/pwDt);rec.pwe=1;rec.pwW=+(profile&&profile.weight)||70}
   if(!hasG&&trRaw.length>=10){const tp=mkTrace(trRaw.map(p=>({t:p.t,d:p.d,hr:p.hr,cad:p.cad,pw:p.pw})));if(tp)traces[rec.id]=tp}
@@ -1984,13 +2307,13 @@ $("cfm-save").onclick=async()=>{
   endLive();persistM();
   autoBackup(true);
   if(hasG)ignAlti(rec.id);
-  show("stats");
+  show(rec.tst?"plan":"stats");
   if(note){const m=$("bmsg");if(m)m.textContent=note.trim()}
 };
 
 
 /* Ceinture / montre cardio */
-window.onNativeHr=b=>{if(b>0){$("msg").textContent="";lastHr=b;setBad();$("hr").textContent=b}};
+window.onNativeHr=b=>{if(b>0){if(liveOn)hrT.push([Date.now(),b]);$("msg").textContent="";lastHr=b;setBad();$("hr").textContent=b}};
 window.onNativeMsg=t=>{
   if(/^Cardio connecté : /.test(t)){$("bhr").textContent="❤ "+t.replace(/^Cardio connecté : /,"")+" · reconnecter";$("msg").textContent="";return}
   if(/^Cardio déconnecté/.test(t))$("bhr").textContent="Connecter la ceinture ou montre (FC)";
@@ -2025,7 +2348,7 @@ $("bhr").onclick=async()=>{
     const dev=await navigator.bluetooth.requestDevice({filters:[{services:["heart_rate"]}]});
     const ch=await (await (await dev.gatt.connect()).getPrimaryService("heart_rate")).getCharacteristic("heart_rate_measurement");
     await ch.startNotifications();
-    ch.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,b=(v.getUint8(0)&1)?v.getUint16(1,true):v.getUint8(1);if(b>0){lastHr=b;hrSamples.push(b);$("hr").textContent=b;setBad()}});
+    ch.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,b=(v.getUint8(0)&1)?v.getUint16(1,true):v.getUint8(1);if(b>0){if(liveOn)hrT.push([Date.now(),b]);lastHr=b;hrSamples.push(b);$("hr").textContent=b;setBad()}});
     msg.textContent="";
   }catch(err){msg.textContent="Connexion impossible : "+err.message}
 };
@@ -2335,7 +2658,7 @@ function doImport(text){
     if(!validList(list))throw new Error("format");
     const key=s=>[s.date,s.sport||"",s.min,s.rpe,s.hr||0].join("|"),seen=new Set(sessions.map(key));
     let n=0;
-    list.forEach(s=>{if(!seen.has(key(s))){const nid=s.id&&!sessions.some(x=>x.id===s.id)?s.id:uid();if(o&&o.traces&&o.traces[s.id])traces[nid]=o.traces[s.id];if(o&&o.maps&&o.maps[s.id])maps[nid]=o.maps[s.id];sessions.push({id:nid,date:s.date,sport:s.sport||"RUN_ROUTE",min:s.min,rpe:s.rpe,hr:s.hr||0,kcal:s.kcal||0,km:s.km||0,dplus:s.dplus||0,sec:s.sec||0,ts:s.ts||0});seen.add(key(s));n++}});
+    list.forEach(s=>{if(!seen.has(key(s))){const nid=s.id&&!sessions.some(x=>x.id===s.id)?s.id:uid();if(o&&o.traces&&o.traces[s.id])traces[nid]=o.traces[s.id];if(o&&o.maps&&o.maps[s.id])maps[nid]=o.maps[s.id];const ns={id:nid,date:s.date,sport:s.sport||"RUN_ROUTE",min:s.min,rpe:s.rpe,hr:s.hr||0,kcal:s.kcal||0,km:s.km||0,dplus:s.dplus||0,sec:s.sec||0,ts:s.ts||0};["pw","pwe","pwW","pwc","cad","spd","dw","lock","hrPk","hrNo","tst","tstD","dbf"].forEach(k=>{const v=s[k];if(typeof v==="number"||typeof v==="string"||(v&&typeof v==="object"&&(k==="dbf"||k==="lock")))ns[k]=v});sessions.push(ns);seen.add(key(s));n++}});
     sessions.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
     if(o&&o.profile&&!profile&&validProfile(o.profile)){profile=o.profile;saveProfile()}
     if(o&&o.moves&&typeof o.moves==="object"){Object.keys(o.moves).forEach(k=>{if(!(k in moves)&&isDate(k)&&o.moves[k]>=1&&o.moves[k]<=7)moves[k]=o.moves[k]});saveMoves()}
@@ -2408,8 +2731,9 @@ $("psave").onclick=()=>{
     }
     goal={km:km,date:gdv,sec:gs,dplus:dp,custom:gk==="custom"};
   }
-  profile={free:free,age:age,weight:w,level:$("f-lvl").value,res:res,days:+$("f-days").value,terrain:$("f-ter").value,tri:$("f-tri").value,goal:goal,fcmax:fcmax,fcrest:fcrest,hrCap:hrCap||undefined,vma:profile&&profile.vma>0?profile.vma:undefined,vmaDate:profile&&profile.vma>0?profile.vmaDate:undefined,extra:profile&&profile.extra?profile.extra:undefined};
-  saveProfile();show("plan");
+  profile={free:free,age:age,weight:w,level:$("f-lvl").value,res:res,days:+$("f-days").value,terrain:$("f-ter").value,tri:$("f-tri").value,goal:goal,fcmax:fcmax,fcrest:fcrest,hrCap:hrCap||undefined,vma:profile&&profile.vma>0?profile.vma:undefined,vmaDate:profile&&profile.vma>0?profile.vmaDate:undefined,extra:profile&&profile.extra?profile.extra:undefined,
+    vmaHist:profile&&profile.vmaHist||undefined,fcmaxDate:fcmax?(profile&&profile.fcmax===fcmax?profile.fcmaxDate:today()):undefined,fcmaxSrc:fcmax?(profile&&profile.fcmax===fcmax?profile.fcmaxSrc:"saisie à la main"):undefined};
+  _adKey="";_arKey="";saveProfile();show("plan");
 };
 $("prest").onclick=()=>{if(profile){show("plan");return}show("help");if(window.AndroidBle&&AndroidBle.readBackup)restoreBackup()};
 $("editp").onclick=openSetup;
@@ -2542,7 +2866,7 @@ const MOIS=["janv.","févr.","mars","avril","mai","juin","juil.","août","sept."
 })();
 
 function renderGoal(W){
-  const g=profile.goal,c=W.ctx,el=$("goal");$("cd").textContent="";$("pill").textContent="";
+  const g=profile.goal,c=W.ctx,el=$("goal");$("goal-est").textContent="";$("cd").textContent="";$("pill").textContent="";
   if(!g){el.textContent="Aucun objectif défini : plan d’entretien. Ajoutez une course dans votre profil pour obtenir une préparation.";return}
   const days=Math.ceil((new Date(g.date+"T00:00:00")-new Date().setHours(0,0,0,0))/DAY);
   if(days<0){el.textContent="Votre objectif ("+goalName()+") est passé. Définissez-en un nouveau dans votre profil.";return}
@@ -2551,6 +2875,7 @@ function renderGoal(W){
   if(g.sec)t+=" · allure visée "+fmtP(g.sec/g.km)+" /km"+(g.dplus?" ("+fmtP(g.sec/effKm(g))+" /km-effort)":"");
   if(Math.ceil(days/7)<interp(MINW,effKm(g))*(profile.level==="debutant"?1:.75))t+=". Délai court pour cet objectif : abordez-le avec prudence ou visez une distance plus courte.";
   el.textContent=t;
+  $("goal-est").textContent=estText(g);
 }
 let mvSel=0;
 function renderMover(){
@@ -2632,7 +2957,7 @@ function parseGPX(txt){
     prev=[la,lo];pt=t;
   });
   const ty=doc.getElementsByTagName("type")[0];
-  return {sport:guessSport(ty&&ty.textContent),date:iso(new Date(first||Date.now())),min:Math.round(sec/60),sec:Math.round(sec),ts:first||0,hr:hrs.length?Math.round(hrs.reduce((a,b)=>a+b,0)/hrs.length):0,km:km,dplus:gainOf(eles),pts:mkTrace(raw)};
+  return {sport:guessSport(ty&&ty.textContent),date:iso(new Date(first||Date.now())),min:Math.round(sec/60),sec:Math.round(sec),ts:first||0,hr:hrs.length?Math.round(hrs.reduce((a,b)=>a+b,0)/hrs.length):0,km:km,dplus:gainOf(eles),hrPk:hrPkOf(raw,guessSport(ty&&ty.textContent)),pts:mkTrace(raw)};
 }
 function parseTCX(txt){
   const doc=new DOMParser().parseFromString(txt,"application/xml"),act=doc.getElementsByTagName("Activity")[0];
@@ -2651,7 +2976,7 @@ function parseTCX(txt){
     const g=n=>{const e=p.getElementsByTagName(n)[0];return e?+e.textContent:null},te=p.getElementsByTagName("Time")[0],he=p.getElementsByTagName("HeartRateBpm")[0],ce=p.getElementsByTagNameNS("*","RunCadence")[0]||p.getElementsByTagName("Cadence")[0],hv=he&&he.getElementsByTagName("Value")[0];
     return {t:te?new Date(te.textContent).getTime():null,lat:g("LatitudeDegrees"),lon:g("LongitudeDegrees"),ele:g("AltitudeMeters"),d:g("DistanceMeters"),hr:hv&&+hv.textContent>0?+hv.textContent:null,cad:ce?+ce.textContent:null};
   });
-  return {sport:guessSport(act.getAttribute("Sport")),date:iso(new Date(st||Date.now())),min:Math.round(sec/60),sec:Math.round(sec),ts:st?new Date(st).getTime():0,hr:hw?Math.round(hs/hw):0,km:m/1000,dplus:gainOf(eles),pts:mkTrace(raw)};
+  return {sport:guessSport(act.getAttribute("Sport")),date:iso(new Date(st||Date.now())),min:Math.round(sec/60),sec:Math.round(sec),ts:st?new Date(st).getTime():0,hr:hw?Math.round(hs/hw):0,km:m/1000,dplus:gainOf(eles),hrPk:hrPkOf(raw,guessSport(act.getAttribute("Sport"))),pts:mkTrace(raw)};
 }
 function fitSport(n,sub){return n===1?(sub===3?"RUN_TRAIL":"RUN_ROUTE"):n===2?(sub===8?"MTB":sub===46?"GRAVEL":(sub===6||sub===5)?"TRAINER":"CYCLING"):(n===11||n===17)?"WALK":n===5?"SWIMMING":"OTHER"}
 function parseFIT(buf){
@@ -2699,7 +3024,7 @@ function parseFIT(buf){
     ts:ok(ses[2],4294967295)?(ses[2]+631065600)*1000:0,
     hr:ok(ses[16],255)?ses[16]:0,
     km:ok(ses[9],4294967295)?ses[9]/100000:0,
-    dplus:ok(ses[22],65535)?ses[22]:0,pw:ok(ses[20],65535)&&ses[20]>0?ses[20]:0,pts:mkTrace(fr)};
+    dplus:ok(ses[22],65535)?ses[22]:0,pw:ok(ses[20],65535)&&ses[20]>0?ses[20]:0,hrPk:hrPkOf(fr,fitSport(ses[5],ses[6])),pts:mkTrace(fr)};
 }
 
 /* Activités */
@@ -2722,6 +3047,7 @@ function mergeDup(ex,rec,pts){
   if(rec.dplus>0&&!lk.dplus&&(rec.dplus!==ex.dplus||!ex.dw)){ex.dplus=rec.dplus;ex.dw=1;ch=true}
   if(rec.pw>0&&(!ex.pw||ex.pwe||ex.pw!==rec.pw)){ex.pw=rec.pw;delete ex.pwe;delete ex.pwW;if(traces[ex.id]&&traces[ex.id].some(p=>p[7]!=null))ex.pwc=1;ch=true}
   if(rec.sec>0&&!lk.sec&&rec.sec!==ex.sec&&Math.abs(rec.sec-(ex.sec||0))<=Math.max(120,rec.sec*0.1)){ex.sec=rec.sec;ex.min=rec.min;ch=true}
+  if(rec.hrPk>(ex.hrPk||0)){ex.hrPk=rec.hrPk;delete ex.hrNo;ch=true}
   if(rec.kcal>0&&rec.hr>0&&ex.kcal!==rec.kcal){ex.kcal=rec.kcal;ch=true}
   if(pts){
     const old=traces[ex.id];
@@ -2784,6 +3110,7 @@ function recFromImport(r){
   if(r.km>0)rec.km=Math.round(r.km*10)/10;
   if(r.dplus>0){rec.dplus=r.dplus;rec.dw=1}
   if(r.pw>0)rec.pw=Math.round(r.pw);
+  if(r.hrPk>0)rec.hrPk=r.hrPk;
   if(r.ts)rec.ts=r.ts;
   return rec;
 }
@@ -2848,7 +3175,9 @@ $("a-add").onclick=()=>{
   if(pw>0)rec.pw=pw;
   if(pw>0&&editing&&editing.pwe&&pw===editing.pw)rec.pwe=1;
   if(spd>0)rec.spd=Math.round(spd*10)/10;
-  if(editing&&editing.cad)rec.cad=editing.cad;
+  if(editing)["cad","pwW","pwc","dw","hrPk","hrNo","tst","tstD","dbf"].forEach(k=>{if(editing[k]!==undefined&&!((k==="pwW"&&!rec.pwe)||(k==="pwc"&&pw!==editing.pw)))rec[k]=editing[k]});
+  if(rec.dbf&&rec.dbf.e!==rpe)rec.dbf=Object.assign({},rec.dbf,{e:rpe});
+  if(!editing&&pending.hrPk>0)rec.hrPk=pending.hrPk;
   if(editing&&editing.ts)rec.ts=editing.ts;else if(pending.ts)rec.ts=pending.ts;
   /* valeurs corrigées à la main : une nouvelle synchro de la montre ne les écrase plus */
   if(editing){
@@ -2881,7 +3210,7 @@ $("a-file").onchange=async e=>{
   const fm=profile?hrZones().max:190;
   const rpe=r.hr?Math.min(9,Math.max(2,Math.round((r.hr/fm-0.45)/0.05))):5;
   $("a-sport").value=r.sport;$("a-date").value=r.date;setDur(r.sec||r.min*60);$("a-rpe").value=rpe;$("a-rpev").textContent=rpe;
-  endEdit();formShow(true);pending={hr:r.hr,ts:r.ts,pts:r.pts};$("a-km").value=r.km?r.km.toFixed(1):"";$("a-dp").value=r.dplus||"";$("a-pw").value=r.pw||"";$("a-sp").value=r.km&&r.min?Math.round(r.km/(r.min/60)*10)/10:"";
+  endEdit();formShow(true);pending={hr:r.hr,ts:r.ts,pts:r.pts,hrPk:r.hrPk};$("a-km").value=r.km?r.km.toFixed(1):"";$("a-dp").value=r.dplus||"";$("a-pw").value=r.pw||"";$("a-sp").value=r.km&&r.min?Math.round(r.km/(r.min/60)*10)/10:"";
   amsg("Lu : "+SPORTS[r.sport]+" · "+r.min+" min"+(r.km?" · "+r.km.toFixed(1).replace(".",",")+" km":"")+(r.dplus?" · "+r.dplus+" m D+":"")+(r.hr?" · "+r.hr+" bpm (intensité estimée d’après la FC)":"")+". Vérifiez, ajustez si besoin, puis appuyez sur Ajouter.");
 };
 let actFilter="";
@@ -2947,7 +3276,10 @@ function renderActs(){
       a.onclick=()=>{if(traces[s.id]){detailId=s.id;show("stats");$("d-sel").scrollIntoView()}else{more.style.display=more.style.display==="none"?"block":"none"}};
       a.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();a.click()}};
       if(!traces[s.id]){const d=document.createElement("div");d.append(more);a.append(d)}
-      if(traces[s.id]){const b3=document.createElement("button");sb(b3,"Détail");b3.onclick=()=>{detailId=s.id;show("stats");$("d-sel").scrollIntoView()};c.append(b3)}c.append(b1,b2);li.append(a,c);ul.appendChild(li);
+      if(traces[s.id]){const b3=document.createElement("button");sb(b3,"Détail");b3.onclick=()=>{detailId=s.id;show("stats");$("d-sel").scrollIntoView()};c.append(b3)}
+      if(s.date<=today()&&(s.dbf&&s.dbf.f!=null||s.date>=iso(new Date(Date.now()-14*DAY)))){const b4=document.createElement("button");sb(b4,"Débrief");b4.onclick=()=>dbfOpen(s);c.append(b4)}
+      if(s.dbf&&s.dbf.f!=null){const n=document.createElement("small");n.className="mute";n.style.cssText="display:block;margin-top:4px";n.textContent=dbfText(s);a.append(n)}
+      c.append(b1,b2);li.append(a,c);ul.appendChild(li);
     });
     det.append(sm,ul);det.open=gi===0;box.appendChild(det);
   });
@@ -3139,6 +3471,7 @@ function healthSync(){
   if(!window.AndroidHealth)return;
   hmsg("Synchronisation en cours…");
   /* toujours 30 jours : les doublons sont ignorés ou fusionnés, et une synchro à vide ne peut plus masquer d'anciennes sorties */
+  try{if(AndroidHealth.setHrFrom&&profile)AndroidHealth.setHrFrom(hrZones().max-25)}catch(e){}
   try{AndroidHealth.sync(0)}catch(e){hmsg("Synchronisation impossible.")}
 }
 let lastErr="";
@@ -3152,6 +3485,7 @@ window.onHealthData=json=>{
     const r={sport:h.sport||"OTHER",date:iso(new Date(h.ts)),sec:sec,min:Math.max(1,Math.round(sec/60)),ts:h.ts,hr:h.hrAvg||0,km:(h.m||0)/1000,dplus:Math.round(h.gain>0?h.gain:(h.gainR||0)),pts:h.route&&h.route.length>2?mkTraceH(h):(h.dS&&h.dS.length>2?mkTraceN(h):null)};
     const rec=recFromImport(r);rec.id=uid();
     if(rec.dplus>0)rec.dw=1;if(h.pwAvg>0)rec.pw=Math.round(h.pwAvg);
+    if(h.hrF&&h.hrF.length>2){const k=sustHr(h.hrF);if(k)rec.hrPk=k}
     const dd=isDup(rec,null);
     if(dd){if(mergeDup(dd,rec,r.pts))enr++;else dup++;return}
     sessions.push(rec);if(r.pts)traces[rec.id]=r.pts;added++;
@@ -3162,6 +3496,7 @@ window.onHealthData=json=>{
   hmsg(recu+" séance(s) lue(s) dans Health Connect"+(recu?" (dernières : "+dates+")":"")+" → "+added+" ajoutée(s), "+dup+" doublon(s) ignoré(s)"+(enr?", "+enr+" complétée(s) par la montre":"")+(court?", "+court+" trop courte(s)":"")+(err?", "+err+" erreur(s) : "+lastErr:"")+".");
   try{const nm=p=>/coros/i.test(p)?"COROS":/garmin/i.test(p)?"Garmin":/polar/i.test(p)?"Polar":/suunto/i.test(p)?"Suunto":/fitbit/i.test(p)?"Fitbit":/samsung/i.test(p)?"Samsung Health":/google.*fit|fitness/i.test(p)?"Google Fit":p,src=[...new Set(list.map(h=>h.hrSrc).filter(Boolean).join(",").split(",").filter(Boolean).map(nm))].join(", ");const dg=list.slice(-3).map(h=>iso(new Date(h.ts)).slice(5)+" : D+ reçu "+Math.round(h.gain||0)+" m"+(h.gainR>0?" (parcours : "+Math.round(h.gainR)+" m)":"")+", puissance "+(h.pwAvg>0?Math.round(h.pwAvg)+" W":"non fournie")).join(" · ");if(dg)hmsg(($("h-msg")?$("h-msg").textContent:"")+" Reçu de Health Connect — "+dg+"."+(src?" FC lue depuis : "+src+".":""))}catch(e){}
   if(!$("acts").classList.contains("hidden"))renderActs();
+  if(!$("plan").classList.contains("hidden")&&profile)renderPlan();
   backfillDplus();
 };
 $("h-go").onclick=healthSync;
@@ -3187,7 +3522,7 @@ function renderProg(){
       const dd=new Date(W.mon);dd.setDate(dd.getDate()+d-1);const fait=sessions.filter(s=>s.date===iso(dd)&&s.date<=today());if(fait.length)b.textContent=(x.t==="REST"?"":b.textContent)+" ✅ "+fait.map(s=>(SPORTS[s.sport]||"Course")+" "+durText(s)).join(", ");
       if(x.t==="REST"&&!fait.length)b.className="mute";
       li.append(a,b);
-      if(x.d){const n=document.createElement("div");n.className="mute";n.style.cssText="flex-basis:100%;font-size:14px";n.textContent=x.d+(SESSZ[x.t]?" · Zone "+SESSZ[x.t]+", FC max "+hrZones().z[SESSZ[x.t]-1].hi+" bpm":"");li.appendChild(n)}
+      if(x.d){const n=document.createElement("div");n.className="mute";n.style.cssText="flex-basis:100%;font-size:14px";n.textContent=x.d+(x.t!=="REST"&&SESSZ[x.t]?" · Zone "+sessZ(x)+", FC max "+hrZones().z[sessZ(x)-1].hi+" bpm":"");li.appendChild(n)}
       if(x.t==="LONG_RUN"&&iso(dd)>=today())li.appendChild(lrBox(iso(dd),renderProg));
       ul.appendChild(li);
     }
@@ -3211,7 +3546,7 @@ if(window.AndroidHealth){$("health").classList.remove("hidden");setTimeout(healt
   const pc=mk("Mes caractéristiques");
   pc.insertAdjacentHTML("beforeend",'<p class="mute">Âge, poids, niveau, objectif, jours d’entraînement.</p>');pc.appendChild($("editp"));
   const prof=$("prof"),zc=$("zinfo").closest(".card"),vc=$("vma-card");
-  prof.firstElementChild.remove();[pc,zc,vc].forEach(c=>{if(c)prof.appendChild(c)});
+  prof.firstElementChild.remove();[pc,zc,$("fct-card"),vc].forEach(c=>{if(c)prof.appendChild(c)});
   cards.push(sc);cards.push(sosc);
   /* import et synchronisation */
   [$("a-imp"),$("h-go")].forEach(b=>{const c=b&&b.closest(".card");if(c&&!cards.includes(c))cards.push(c)});

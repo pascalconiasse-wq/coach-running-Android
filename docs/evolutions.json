@@ -1,7 +1,7 @@
 [
  {
   "v": "1.133 · préversion",
-  "d": "11 déc. 2026",
+  "d": "24 déc. 2026",
   "items": [
    "Planning de la semaine et Programme : un jour de repos où une activité est enregistrée affiche l’activité faite (✅) au lieu de « Repos ».",
    "Parcours GPX : virages et changements de direction mieux détectés (dès 28°, plusieurs échelles), annonce dès 200 m avec bandeau, vibration à 170 m puis rappel à l’approche (40 m).",
@@ -19,7 +19,16 @@
    "Synchronisation Health Connect : le message de fin indique, pour les 3 dernières sorties, le D+ et la puissance reçus de la montre, pour comprendre d’où viennent les valeurs affichées.",
    "D+ de la montre : quand Health Connect ne le fournit pas (COROS), il est calculé sur l’altitude du parcours de la montre, à pleine résolution, au lieu de la correction IGN. L’import d’un fichier .fit reprend aussi la puissance moyenne et le D+ enregistrés par la montre.",
    "Synchronisation d’une sortie déjà enregistrée par le téléphone : si la montre a démarré en retard, l’appli garde la distance la plus longue et la trace du téléphone, et y reporte la FC et la cadence de la montre à la même heure.",
-   "Cardio : une fois la ceinture ou la montre connectée en Bluetooth, le bouton affiche son nom ; le message de synchronisation Health Connect indique aussi l’appli qui a fourni la FC (COROS, Garmin…)."
+   "Cardio : une fois la ceinture ou la montre connectée en Bluetooth, le bouton affiche son nom ; le message de synchronisation Health Connect indique aussi l’appli qui a fourni la FC (COROS, Garmin…).",
+   "Débrief après chaque sortie (course, piscine, vélo) : effort ressenti de 1 à 10, fatigue et douleur, à la fin de la séance, sur une carte du Plan pour les sorties synchronisées, ou depuis l’Historique.",
+   "Plan adapté au débrief : la séance suivante est maintenue, allégée ou remplacée par du repos, avec la raison affichée ; la piscine et le vélo comptent dans la charge. « Garder la séance prévue » annule l’ajustement.",
+   "Côtes de trail, montées soutenues et montées des sorties longues guidées à l’effort et à la FC, plus à l’allure.",
+   "VMA : rappel du demi-Cooper toutes les 6 à 8 semaines (distance en mètres ÷ 100), toutes les allures recalculées après le test, avec l’évolution de la VMA.",
+   "Objectif : temps estimé avec fourchette d’après la VMA, la distance et le D+, comparé au temps visé ; estimation aussi pour les autres objectifs.",
+   "FC max : si une sortie la dépasse pendant au moins 10 s, l’appli propose la nouvelle valeur, à valider ; les pics aberrants sont écartés. Jamais de baisse automatique : un test est proposé.",
+   "Test de FC max guidé dans l’onglet Profil : avertissement médical, échauffement de 15 à 20 min, 3 montées de plus en plus fortes, retour au calme, étapes annoncées.",
+   "Zones cardio : recalculées partout à chaque changement de FC max, y compris en mode sans objectif où elles ne s’affichaient pas.",
+   "Correction : la FC de la montre est lue en entier (elle pouvait être coupée sur les longues sorties), et la restauration d’une sauvegarde conserve la puissance, la cadence et les valeurs corrigées à la main."
   ]
  },
  {

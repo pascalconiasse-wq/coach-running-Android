@@ -32,6 +32,11 @@ class HealthBridge(
 ) {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private var since = 0L
+    @Volatile private var hrFrom = 150
+
+    /** FC à partir de laquelle on transmet les mesures complètes (recherche d'une nouvelle FC max). */
+    @JavascriptInterface
+    fun setHrFrom(bpm: Int) { hrFrom = bpm.coerceIn(100, 220) }
 
     private val required = setOf(
         HealthPermission.getReadPermission(ExerciseSessionRecord::class),
@@ -125,6 +130,8 @@ class HealthBridge(
                         .flatMap { it.samples }.map { it.power.inWatts }.filter { it > 0 }
                     if (pw.size >= 3) o.put("pwAvg", pw.average())
                 } catch (e: Exception) { }
+                val hrAll = try { hrSamples(c, tr) } catch (e: Exception) { emptyList<Pair<Long, Long>>() }
+                hrTop(hrAll)?.let { o.put("hrF", it) }
                 // Parcours : disponible seulement si l'appli de la montre l'écrit et si l'accès est accordé.
                 val route = (s.exerciseRouteResult as? ExerciseRouteResult.Data)?.exerciseRoute?.route
                 if (route != null && route.size > 2) {
@@ -132,14 +139,14 @@ class HealthBridge(
                     // D+ de la montre : Health Connect ne le fournit pas toujours ; on le calcule sur l'altitude du parcours, à pleine résolution.
                     val g = routeGain(route)
                     if (g > 0) o.put("gainR", g)
-                    o.put("hrS", hrJson(c, tr))
+                    o.put("hrS", hrJson(hrAll))
                 } else {
                     // Pas de parcours GPS : on récupère au moins la distance cumulée et la FC pour tracer les courbes.
                     try {
                         val d = distJson(c, tr)
                         if (d.length() > 2) {
                             o.put("dS", d)
-                            o.put("hrS", hrJson(c, tr))
+                            o.put("hrS", hrJson(hrAll))
                         }
                     } catch (e: Exception) { }
                 }
@@ -162,9 +169,41 @@ class HealthBridge(
         return thin(cum.size) { i -> JSONArray().put(cum[i].first).put(cum[i].second) }
     }
 
-    private suspend fun hrJson(c: HealthConnectClient, tr: TimeRangeFilter): JSONArray {
-        val all = c.readRecords(ReadRecordsRequest(HeartRateRecord::class, tr)).records.flatMap { it.samples }
-        return thin(all.size) { i -> JSONArray().put(all[i].time.toEpochMilli()).put(all[i].beatsPerMinute) }
+    /** Toutes les mesures de FC de la séance (toutes les pages), triées par heure. */
+    private suspend fun hrSamples(c: HealthConnectClient, tr: TimeRangeFilter): List<Pair<Long, Long>> {
+        val out = ArrayList<Pair<Long, Long>>()
+        var token: String? = null
+        var pages = 0
+        do {
+            val r = c.readRecords(ReadRecordsRequest(HeartRateRecord::class, tr, pageToken = token))
+            for (rec in r.records) for (s in rec.samples) out.add(Pair(s.time.toEpochMilli(), s.beatsPerMinute))
+            token = r.pageToken
+            pages++
+        } while (!token.isNullOrEmpty() && pages < 40)
+        out.sortBy { it.first }
+        return out
+    }
+
+    private fun hrJson(all: List<Pair<Long, Long>>): JSONArray =
+        thin(all.size) { i -> JSONArray().put(all[i].first).put(all[i].second) }
+
+    /** Mesures complètes autour des moments les plus intenses (± 70 s) ; null si la séance est restée sous le seuil. */
+    private fun hrTop(all: List<Pair<Long, Long>>): JSONArray? {
+        if (all.none { it.second >= hrFrom }) return null
+        val keep = BooleanArray(all.size)
+        var last = -1_000_000L
+        for (i in all.indices) {
+            if (all[i].second >= hrFrom) last = all[i].first
+            if (all[i].first - last <= 70_000L) keep[i] = true
+        }
+        last = Long.MAX_VALUE
+        for (i in all.indices.reversed()) {
+            if (all[i].second >= hrFrom) last = all[i].first
+            if (last != Long.MAX_VALUE && last - all[i].first <= 70_000L) keep[i] = true
+        }
+        val a = JSONArray()
+        for (i in all.indices) if (keep[i] && a.length() < 20000) a.put(JSONArray().put(all[i].first).put(all[i].second))
+        return a
     }
 
     private fun routeJson(l: List<ExerciseRoute.Location>): JSONArray =
