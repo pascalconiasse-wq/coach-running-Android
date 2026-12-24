@@ -149,6 +149,13 @@ h3.dt{font:700 17px "Barlow Semi Condensed",system-ui,sans-serif;margin:16px 0 4
 #cfm{position:fixed;inset:0;z-index:5000;background:rgba(10,15,30,.72);display:grid;place-items:center;padding:16px}
 #cfm.hidden{display:none}
 #dbg{position:fixed;inset:0;z-index:5000;background:rgba(10,15,30,.72);display:grid;place-items:center;padding:16px}#dbg.hidden{display:none}#fct-start:disabled{opacity:.4}
+.card.foldable>h2{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0}.card.foldable>h2::after{content:"▾";color:var(--mute);font-size:18px}.card.foldable.fold>h2::after{content:"▸"}
+.card.foldable:not(.fold)>h2{margin-bottom:12px}.card.fold>*:not(h2){display:none!important}.card.fold{padding:16px 20px}
+section>.card{margin-bottom:14px}#live #sesset .og,#help #sesset .ol{display:none}#live #sesset{border:0;box-shadow:none;padding:0;margin-top:14px}
+.tab.dot{position:relative}.tab.dot::after{content:"";position:absolute;top:7px;right:calc(50% - 18px);width:10px;height:10px;border-radius:50%;background:#E5484D}
+button.lnk{background:none;color:var(--mute);border:0;box-shadow:none;text-decoration:underline;font-weight:500;padding:8px;margin-top:4px}
+#ntc>.card,#ntc>.card:last-child{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 0;margin:0;background:none}
+#today details summary{cursor:pointer;padding:8px 0;opacity:.9}#adv{margin:12px 0 0}#adv p{margin:0}
 .dbl{font-weight:600;margin:12px 0 6px}#coach .card{border:2px solid #2F6BFF}#coach .card.warnc{border-color:#E5484D}#coach .card.okc{border-color:#18B26B}#coach .card.amb{border-color:#FF8A1F}
 .cfm-box{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;max-width:420px;width:100%;max-height:92vh;overflow:auto}
 .chk{display:flex;gap:8px;align-items:center;margin:10px 0}
@@ -254,7 +261,6 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
 </div>
 
 <section id="plan">
-  <div id="coach"></div>
   <div class="card">
     <h2>Objectif<span class="pill" id="pill"></span></h2>
     <div class="count" id="cd"></div>
@@ -282,21 +288,20 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p class="mute warn" id="x-msg" role="status"></p>
   </div>
   <div class="card" id="wk-next">
-    <h2>Bilan de la semaine</h2>
+    <h2>Bilan et charge</h2>
     <p id="wkn-b"></p>
     <h3 class="dt" style="margin:10px 0 2px">Semaine prochaine</h3>
     <p id="wkn-t"></p>
     <p class="mute" id="wkn-s"></p>
+    <h3 class="dt" style="margin:10px 0 2px">Charge récente</h3>
+    <p class="mute" id="load"></p>
   </div>
   <div class="card hero-card" id="today">
     <h2 id="sess">Séance du jour</h2>
     <p id="why" class="mute"></p>
-    <p id="tgt"></p>
+    <p id="tshort" style="font-weight:600"></p>
+    <details id="tgt-d"><summary>Détail de la séance</summary><p id="tgt"></p></details>
     <button id="go">Démarrer la séance</button>
-  </div>
-  <div class="card">
-    <h2>Charge récente</h2>
-    <p class="mute" id="load"></p>
   </div>
   <div class="card">
     <h2>Mes zones cardio et ma FC</h2>
@@ -326,7 +331,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p class="mute" id="fct-msg" role="status"></p>
   </div>
   <div class="card" id="vma-card">
-    <h2>Test VMA : demi-Cooper (facultatif)</h2>
+    <h2>Test VMA (demi-Cooper)</h2>
     <p class="mute" id="vma-info"></p>
     <div id="vma-run" class="hidden">
       <p class="mute" id="vma-help">Échauffez-vous 15 minutes, placez-vous sur un terrain plat, puis touchez « Lancer ». Courez 6 minutes le plus vite possible, à allure régulière. VMA = distance en mètres ÷ 100. C’est un effort maximal : à éviter en cas de douleur, fatigue ou problème cardiaque, et avec l’avis de votre médecin si vous n’avez pas de bilan récent.</p>
@@ -351,6 +356,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
   <div class="card">
     <h2 id="wk-title">Votre semaine</h2>
     <ul id="week"></ul>
+    <div id="adv"></div>
     <button type="button" class="alt" id="mv-open">↔ Déplacer une séance</button>
     <div id="mv-box" class="hidden">
     <label class="f" for="mv-s">Déplacer une séance</label>
@@ -396,36 +402,20 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <canvas id="lalt" aria-label="Profil d’altitude"></canvas>
     <div id="lrecap" class="hidden" role="status"></div>
   </div>
+  <h2 id="prehd" class="hidden" style="margin:0 0 6px">Nouvelle séance</h2>
   <p class="mute" id="livetgt" style="margin:0 0 6px"></p>
   <p class="mute" id="gmsg" role="status" style="margin:0 0 6px">GPS : recherche du signal…</p>
   <p class="mute warn" id="msg" role="status" style="margin:0 0 6px"></p>
   <span id="spd" class="hidden"></span>
-  <h2 id="prehd" class="hidden" style="margin:0 0 6px">Avant de partir</h2>
   <div class="card">
     <label class="f" for="l-sport">Activité</label>
     <select id="l-sport"></select>
-    <label class="f" for="l-rgpx">Parcours à suivre (fichier GPX, facultatif)</label>
-    <p class="mute" id="l-rinfo">Aucun parcours chargé. Le tracé sera coloré selon la pente (vert plat, jaune/orange/rouge montée, bleu descente).</p>
-    <button type="button" class="alt" id="l-rgpx">📂 Choisir un fichier GPX</button>
+    <label class="f" for="l-rgpx">Parcours à suivre (facultatif)</label>
+    <p class="mute" id="l-rinfo">Aucun parcours chargé.</p>
+    <button type="button" class="alt" id="l-rgpx">📂 Importer une trace GPX</button>
     <button type="button" class="alt hidden" id="l-rtog">Suivre ce parcours</button>
     <button type="button" class="alt hidden" id="l-rclr">Supprimer le parcours</button>
     <input type="file" id="l-rfile" class="hidden" accept=".gpx,.xml,text/xml,application/gpx+xml,application/octet-stream">
-    <label class="f" for="l-offm">Alerte si je m’écarte du parcours de plus de (mètres, 0 = aucune)</label>
-    <input type="number" id="l-offm" inputmode="numeric" min="0" max="2000" placeholder="50">
-    <label class="chk"><input type="checkbox" id="l-turn" checked> Indications aux virages quand je suis un parcours</label>
-    <label class="chk"><input type="checkbox" id="l-ref"> Rappel de ravitaillement (2 vibrations + 2 bips)</label>
-    <label class="f" for="l-ref1">Premier rappel après (minutes)</label>
-    <input type="number" id="l-ref1" inputmode="numeric" min="1" max="600" placeholder="ex. 30">
-    <label class="f" for="l-ref2">Puis tous les (minutes, vide = une seule fois)</label>
-    <input type="number" id="l-ref2" inputmode="numeric" min="0" max="600" placeholder="ex. 30">
-    <label class="f" for="l-recap">Récap avec vibration tous les</label>
-    <select id="l-recap"><option value="0">Aucun</option><option value="1">1 km</option><option value="5">5 km</option></select>
-    <label class="f" for="l-dur">Durée prévue (min) : 4 vibrations à l’échéance, l’enregistrement continue</label>
-    <input type="number" id="l-dur" inputmode="numeric" min="5" max="600" placeholder="ex. 45">
-    <label class="f" for="l-maxpace">Allure max (la plus rapide autorisée, min/km, vide = aucune)</label>
-    <input type="text" id="l-maxpace" inputmode="numeric" placeholder="ex. 5:30">
-    <label class="f" for="l-cap">FC max pour cette séance (bpm, vide = aucune)</label>
-    <input type="number" id="l-cap" inputmode="numeric" min="90" max="230">
     <details id="l-sosbox"><summary><b>🆘 Réglages SOS</b></summary>
       <p class="mute">Pendant la séance, un bouton SOS rouge : touchez-le 3 fois vite. Après un compte à rebours (pour annuler une fausse manip), un SMS avec votre position part aux numéros SOS, une alerte clignotante s’affiche sur la carte du suivi, et la position est renvoyée toutes les 3 minutes.</p>
       <label class="f" for="l-stel">Numéros SOS (séparés par des virgules ; vide = les numéros du suivi)</label><input type="text" id="l-stel" inputmode="tel" placeholder="ex. 0612345678">
@@ -440,7 +430,6 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
       <button type="button" class="alt" id="l-stest">Envoyer un SMS de test SOS</button>
       <p class="mute" id="l-smsg" role="status"></p>
     </details>
-    <label class="chk"><input type="checkbox" id="l-keep"> Garder l’écran allumé (consomme plus de batterie)</label>
     <label class="chk"><input type="checkbox" id="l-share"> Partager mon suivi en direct</label>
     <div id="l-sharebox" class="hidden">
       <p class="mute">Prénom et numéros : réglés une fois dans la roue ⚙ (en bas de l’écran).</p>
@@ -455,21 +444,56 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
         <p class="mute">À renseigner une seule fois : voir la Notice, rubrique « Suivi en direct ».</p>
       </details>
     </div>
-    <button class="alt" id="bhr">Connecter la ceinture ou montre (FC)</button>
+    <button class="alt" id="bhr">❤ Connecter le cardio</button>
     <button class="alt hidden" id="btr">Connecter le home trainer (puissance, cadence)</button>
+  </div>
+  <div class="card" id="sesset">
+    <h2>Réglages de séance</h2>
+    <p class="mute og">Valables pour toutes vos séances. Laissez vide : la séance du plan fixe elle-même la durée et la FC à ne pas dépasser.</p>
+    <label class="f" for="l-offm">Alerte si je m’écarte du parcours de plus de (mètres, 0 = aucune)</label>
+    <input type="number" id="l-offm" inputmode="numeric" min="0" max="2000" placeholder="50">
+    <label class="chk"><input type="checkbox" id="l-turn" checked> Indications aux virages quand je suis un parcours</label>
+    <label class="chk"><input type="checkbox" id="l-ref"> Rappel de ravitaillement (2 vibrations + 2 bips)</label>
+    <label class="f" for="l-ref1">Premier rappel après (minutes)</label>
+    <input type="number" id="l-ref1" inputmode="numeric" min="1" max="600" placeholder="ex. 30">
+    <label class="f" for="l-ref2">Puis tous les (minutes, vide = une seule fois)</label>
+    <input type="number" id="l-ref2" inputmode="numeric" min="0" max="600" placeholder="ex. 30">
+    <label class="f" for="l-recap">Récap avec vibration tous les</label>
+    <select id="l-recap"><option value="0">Aucun</option><option value="1">1 km</option><option value="5">5 km</option></select>
+    <div class="ol">
+    <label class="f" for="l-dur">Durée prévue (min) : 4 vibrations à l’échéance, l’enregistrement continue</label>
+    <input type="number" id="l-dur" inputmode="numeric" min="5" max="600" placeholder="ex. 45">
+    </div>
+    <div class="ol">
+    <label class="f" for="l-maxpace">Allure max (la plus rapide autorisée, min/km, vide = aucune)</label>
+    <input type="text" id="l-maxpace" inputmode="numeric" placeholder="ex. 5:30">
+    </div>
+    <div class="ol">
+    <label class="f" for="l-cap">FC max pour cette séance (bpm, vide = aucune)</label>
+    <input type="number" id="l-cap" inputmode="numeric" min="90" max="230">
+    </div>
+    <div class="og">
+    <label class="f" for="g-cap">Alerte FC max (bpm, vide = automatique)</label>
+    <input type="number" id="g-cap" inputmode="numeric" min="90" max="230" placeholder="automatique">
+    <label class="f" for="g-maxpace">Allure max en course (min/km, vide = aucune)</label>
+    <input type="text" id="g-maxpace" inputmode="numeric" placeholder="ex. 5:30">
+    <label class="f" for="g-dur">Durée prévue (min, vide = celle du plan)</label>
+    <input type="number" id="g-dur" inputmode="numeric" min="5" max="600" placeholder="automatique">
+    </div>
+    <label class="chk"><input type="checkbox" id="l-keep"> Garder l’écran allumé (consomme plus de batterie)</label>
   </div>
   <button id="lstart" class="hidden">Démarrer la séance</button>
   <button class="stop" id="end">Terminer la séance</button>
 </section>
 <div id="cfm" class="hidden" role="dialog" aria-modal="true" aria-labelledby="cfm-t">
   <div class="cfm-box">
-    <h2 id="cfm-t">Terminer la séance ?</h2>
+    <h2 id="cfm-t">Comment s’est passée la séance ?</h2>
     <p class="mute" id="cfm-sum"></p>
-    <div id="cfm-rpe"><div class="dbl" style="margin-top:0">Débrief</div><label for="rpe">Effort ressenti : <b id="rpev">6</b>/10</label><input type="range" id="rpe" min="1" max="10" step="1" value="6"><p class="mute" id="rpe-hint"></p><div id="cfm-dbf"></div></div>
+    <div id="cfm-rpe"><label for="rpe">Effort ressenti : <b id="rpev">6</b>/10</label><input type="range" id="rpe" min="1" max="10" step="1" value="6"><p class="mute" id="rpe-hint"></p><div id="cfm-dbf"></div></div>
     <p class="mute" id="cfm-msg" role="status"></p>
-    <button id="cfm-save">Enregistrer et quitter</button>
+    <button id="cfm-save">Enregistrer la séance</button>
     <button class="alt" id="cfm-back">Continuer la séance</button>
-    <button class="alt" id="cfm-drop">Abandonner sans enregistrer</button>
+    <button class="lnk" id="cfm-drop">Abandonner sans enregistrer</button>
   </div>
 </div>
 
@@ -546,6 +570,12 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
 <section id="prof" class="hidden"><div class="card"><h2>Mon profil</h2><p class="mute">Caractéristiques physiques, zones cardio et VMA.</p></div></section>
 <section id="help" class="hidden">
   <div class="card"><h2>Réglages et notice</h2><p class="mute">Réglages rarement utilisés, sauvegarde, aide. Touchez un titre de la notice pour l’ouvrir.</p></div>
+  <details class="card"><summary><b>L’essentiel</b></summary>
+    <p><b>Plan</b> : la séance du jour et votre semaine. Touchez « Démarrer la séance » ; un jour de repos, « Démarrer une activité » permet d’enregistrer ce que vous voulez (vélo, marche, course…). « Objectif » suit, « Autres objectifs » et « Bilan et charge » s’ouvrent en touchant leur titre.</p>
+    <p><b>Nouvelle séance</b> : choisissez l’activité, importez si besoin une trace GPX à suivre, cochez le partage du suivi, connectez le cardio, puis démarrez. Une activité autre que la course ne reprend pas les étapes de la séance de course prévue.</p>
+    <p><b>Réglages de séance</b> (roue ⚙) : alerte d’écart au parcours, virages, ravitaillement, récap, alerte FC max, allure max, durée, écran allumé. Ils valent pour toutes les séances. Vides, la durée et la FC viennent de la séance du plan. Pendant une sortie, le bouton ⚙ de la carte permet de les changer pour cette séance.</p>
+    <p><b>Fin de séance</b> : « Comment s’est passée la séance ? », puis « Enregistrer ».</p>
+    <p><b>Historique</b> : touchez une sortie pour son détail, ⋯ pour la modifier, la débriefer ou la supprimer. <b>Courbes</b> : « Plus de courbes » affiche toutes les courbes. <b>Profil</b> : vos caractéristiques, vos zones et les tests ; un point rouge signale une proposition à valider.</p></details>
   <details class="card"><summary><b>Premiers pas</b></summary>
     <p>Au premier lancement, renseignez âge, poids, niveau, jours disponibles et votre objectif principal (distance, date, dénivelé). Vous pourrez les modifier plus tard avec l’onglet Profil (en bas à droite) : « Mon profil de coureur ». L’appli construit le plan jusqu’à la course : fondation, développement, spécifique, affûtage. Elle recalcule seule quand vous courez ailleurs (montre, import).</p></details>
   <details class="card"><summary><b>Choisir une course et mode sans objectif</b></summary>
@@ -554,7 +584,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p><b>Types d’activité</b> : course route, trail, course mixte (route et chemin), marche, VTT, gravel, vélo route, équitation, home trainer et « Autre » : tous sont proposés au choix « Activité » avant de démarrer (la natation se saisit à la main ou s’importe de la montre). Le choix est préréglé sur le terrain de votre objectif, modifiable ; en vélo, VTT, gravel et home trainer la vitesse est affichée en km/h. Au home trainer, il n’y a pas de GPS : durée et fréquence cardiaque sont enregistrées.</p>
     <p><b>Aide contextuelle</b> : touchez les boutons ? à côté des réglages pour une explication courte.</p></details>
   <details class="card"><summary><b>Suivre un parcours GPX</b></summary>
-    <p>Avant de démarrer une séance, « 📂 Choisir un fichier GPX » charge un parcours (Komoot, Strava, site de course, montre…). Il reste mémorisé jusqu’à « Retirer le parcours ».</p>
+    <p>Avant de démarrer une séance, « 📂 Importer une trace GPX » charge un parcours (Komoot, Strava, site de course, montre…). Il reste mémorisé jusqu’à « Retirer le parcours ».</p>
     <p>Sur la carte de la séance, le <b>parcours prévu est en bleu</b> (départ vert, arrivée noire) et <b>votre tracé fait est en rouge</b> : si le rouge quitte le bleu, vous vous écartez. Le point jaune est votre position. Sous les chiffres, l’appli affiche les km et le D+ restants.</p>
     <p>Alerte : si vous vous éloignez du parcours de plus de la distance réglée (50 m par défaut, 0 = aucune alerte) pendant 3 positions de suite, le téléphone vibre et « HORS PARCOURS » s’affiche ; un message confirme le retour sur le tracé. Ce n’est pas un guidage vocal : l’appli montre le tracé et votre position.</p>
     <p><b>Page de suivi des proches</b> : si le partage est activé, le parcours prévu (en bleu, avec son nom, ses km et son D+) s’affiche aussi sur la carte de la page famille, avec votre tracé réel en rouge. Il est envoyé au démarrage de la séance et s’efface du suivi quand vous retirez le parcours.</p><p><b>Légende des pentes</b> : un petit cadre « Pente » en haut à droite de la carte (séance en direct et détail d’une sortie) donne la couleur de chaque tranche, de moins de −6 % à plus de 12 %.</p>
@@ -584,21 +614,21 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p><b>FC à ne pas dépasser</b> : dans le profil (onglet Profil), « FC à ne pas dépasser en endurance » remplace le calcul automatique si celui-ci est trop bas (parcours avec beaucoup de côtes). La valeur est proposée comme alerte « FC max » au départ de la séance (modifiable séance par séance), et les alertes des autres types de séance sont décalées d’autant.</p>
     <p><b>Autres objectifs</b> : cette carte est placée juste sous l’objectif principal. Touchez « Ajouter un objectif » : un menu propose « Choisir dans le tableau des courses » ou « Saisir à la main » (nom, date, distance et D+ facultatif). Les courses se choisissent dans le même tableau des courses de la région que l’objectif principal. Elles allègent la semaine concernée et la précédente, mais l’objectif principal reste prioritaire (aucun effet pendant son affûtage).</p></details>
   <details class="card"><summary><b>Débrief et plan adapté</b></summary>
-    <p><b>Débrief</b> : à la fin de chaque séance, indiquez l’effort ressenti (1 à 10), la fatigue (frais, normale, forte, épuisé) et la douleur (aucune, gêne légère, modérée, forte, avec l’endroit). Pour une sortie venue de la montre, d’un import ou saisie à la main, une carte « Comment s’est passée votre sortie ? » le propose en haut de l’onglet Plan pendant 3 jours, y compris pour la piscine et le vélo. Vous pouvez le faire ou le corriger plus tard avec le bouton « Débrief » de l’Historique. L’effort remplace l’intensité (RPE) et compte dans la charge.</p>
-    <p><b>Séance suivante</b> : la carte « Votre prochaine séance » donne la décision et sa raison. <b>Maintenue</b> si tout va bien ; <b>allégée</b> (sortie longue réduite de 30 %, seuil ou fractionné remplacé par un footing facile) en cas de fatigue forte, de douleur modérée ou de charge élevée ; <b>repos</b> en cas de douleur forte ou si plusieurs signaux s’additionnent. La fatigue compte moins à mesure que les jours passent avant la séance. « Garder la séance prévue » annule l’ajustement. Une course n’est jamais supprimée : l’appli vous prévient seulement.</p>
-    <p><b>Piscine et vélo</b> : ils comptent dans la charge des 7 derniers jours comparée à votre moyenne sur 28 jours, et une grosse séance dans les 2 jours précédents (même simplement prévue) peut alléger la course qui suit. La carte « Charge récente » indique la part hors course.</p>
+    <p><b>Débrief</b> : à la fin de chaque séance, indiquez l’effort ressenti (1 à 10), la fatigue (frais, normale, forte, épuisé) et la douleur (aucune, gêne légère, modérée, forte, avec l’endroit). Ces questions s’affichent à la fermeture de la séance, avant l’enregistrement. Pour une sortie venue de la montre, d’un import ou saisie à la main (piscine et vélo compris), touchez « Débrief » dans l’Historique ; c’est aussi là qu’on le corrige (bouton ⋯). L’effort remplace l’intensité (RPE) et compte dans la charge.</p>
+    <p><b>Séance suivante</b> : si votre débrief change quelque chose, une ligne sous « Votre semaine » (onglet Plan) l’indique avec la raison ; sinon rien ne s’affiche. <b>Maintenue</b> si tout va bien ; <b>allégée</b> (sortie longue réduite de 30 %, seuil ou fractionné remplacé par un footing facile) en cas de fatigue forte, de douleur modérée ou de charge élevée ; <b>repos</b> en cas de douleur forte ou si plusieurs signaux s’additionnent. La fatigue compte moins à mesure que les jours passent avant la séance. « Garder la séance prévue » annule l’ajustement. Une course n’est jamais supprimée : l’appli vous prévient seulement.</p>
+    <p><b>Piscine et vélo</b> : ils comptent dans la charge des 7 derniers jours comparée à votre moyenne sur 28 jours, et une grosse séance dans les 2 jours précédents (même simplement prévue) peut alléger la course qui suit. « Bilan et charge » (onglet Plan) indique la part hors course.</p>
     <p><b>Douleur</b> : l’ajustement continue tant que le débrief signale la douleur (14 jours au plus) ; mettez-le à jour quand elle est passée. Si elle persiste ou s’aggrave, consultez : l’appli ne pose pas de diagnostic.</p>
     <p><b>Côtes et trail</b> : les côtes, les montées soutenues et les montées des sorties longues sont guidées par l’effort et la fréquence cardiaque (zone 4 en haut des côtes, sous la zone 3 en sortie longue), sans allure cible. La consigne s’affiche à chaque étape pendant la séance.</p></details>
   <details class="card"><summary><b>VMA, temps estimé et FC max</b></summary>
-    <p><b>Demi-Cooper</b> (onglet Profil) : 6 minutes à fond sur du plat ; VMA = distance en mètres ÷ 100. À partir de 6 semaines après le dernier test, une carte le rappelle dans Plan, et la notification du dimanche aussi ; après 8 semaines elle demande de le refaire. Pas de rappel en affûtage, la semaine d’une épreuve ou si le débrief signale fatigue ou douleur. Après l’enregistrement, les allures de footing, seuil et fractionné sont recalculées et affichées avant → après. Une sortie sur route plus récente et meilleure que le test est prise en compte.</p>
+    <p><b>Demi-Cooper</b> (onglet Profil) : 6 minutes à fond sur du plat ; VMA = distance en mètres ÷ 100. À partir de 6 semaines après le dernier test, une carte le rappelle dans l’onglet Profil (point rouge sur l’onglet), et la notification du dimanche aussi ; après 8 semaines elle demande de le refaire. Pas de rappel en affûtage, la semaine d’une épreuve ou si le débrief signale fatigue ou douleur. Après l’enregistrement, les allures de footing, seuil et fractionné sont recalculées et affichées avant → après. Une sortie sur route plus récente et meilleure que le test est prise en compte.</p>
     <p><b>Temps estimé</b> : la carte « Objectif » affiche le temps estimé à votre forme actuelle, avec une fourchette, d’après la VMA, la distance et le D+ (100 m de D+ comptent comme 1 km de plat, plus 5 % en terrain de trail). Si vous avez saisi un temps visé, elle dit s’il est prudent, réaliste ou ambitieux. C’est une estimation : la technicité du terrain, la chaleur et le ravitaillement peuvent la changer. Les autres objectifs ont aussi leur estimation.</p>
-    <p><b>Nouvelle FC max mesurée</b> : si votre FC reste au-dessus de votre FC max pendant au moins 10 secondes (ceinture, synchro de la montre ou fichier importé), une carte propose la nouvelle valeur. Rien ne change sans votre accord. Sont écartés : les pics de moins de 10 s, les hausses de plus de 25 bpm en 10 s, les chutes brutales, les valeurs au-dessus de 220 et la FC collée à la cadence de course (défaut courant des capteurs au poignet). Si la montre n’enregistre qu’une mesure toutes les 10 secondes ou plus, la règle peut ne pas être vérifiable : rien n’est alors proposé.</p>
+    <p><b>Nouvelle FC max mesurée</b> : si votre FC reste au-dessus de votre FC max pendant au moins 10 secondes (ceinture, synchro de la montre ou fichier importé), une carte de l’onglet Profil propose la nouvelle valeur (point rouge sur l’onglet). Rien ne change sans votre accord. Sont écartés : les pics de moins de 10 s, les hausses de plus de 25 bpm en 10 s, les chutes brutales, les valeurs au-dessus de 220 et la FC collée à la cadence de course (défaut courant des capteurs au poignet). Si la montre n’enregistre qu’une mesure toutes les 10 secondes ou plus, la règle peut ne pas être vérifiable : rien n’est alors proposé.</p>
     <p><b>Jamais de baisse automatique</b> : si vos sorties à fond restent nettement sous la FC max, si celle-ci date de plus d’un an ou si elle est seulement estimée d’après l’âge, l’appli propose un test, sans rien modifier.</p>
     <p><b>Test de FC max guidé</b> (onglet Profil) : avertissement médical à lire et à valider, échauffement de 15 ou 20 min, 3 montées de plus en plus fortes (2 min, 2 min 30, 3 min, la dernière à fond), retour au calme de 10 min. Chaque étape est annoncée. À la fin, l’appli propose la valeur tenue 10 s ; si la FC vient de la montre, synchronisez-la et le résultat s’affiche ensuite.</p>
     <p><b>Zones</b> : dès que la FC max change (proposition, test ou saisie dans le profil), les 5 zones, les consignes du plan, les alertes proposées au départ et les couleurs des courbes sont recalculées. Seule la « FC à ne pas dépasser en endurance », si vous l’avez fixée vous-même, garde votre valeur.</p></details>
   <details class="card"><summary><b>Séance en direct</b></summary>
     <p><b>Bilan du dimanche</b> : chaque dimanche à 19 h, une notification résume la semaine (séances faites, volume, D+), votre position par rapport à l’objectif (semaines restantes, plus longue sortie récente par rapport à celle visée) et indique si la charge de la semaine suivante est diminuée, augmentée ou inchangée. Le même texte est dans l’onglet Plan (« Semaine prochaine »). Ouvrez l’appli après votre dernière sortie pour qu’il soit à jour.</p>
-    <p><b>Suivi en direct</b> : réglez une fois dans la roue ⚙ « Partage du suivi en direct » : votre prénom et les numéros qui recevront le lien (« Ajouter depuis mes contacts » les choisit dans votre répertoire). Avant chaque séance, cochez « Partager mon suivi » dans « Avant de partir » : au démarrage, le lien part tout seul par SMS (vous pouvez aussi le renvoyer à la main depuis la roue). Vos proches touchent le lien, sans rien installer : ils voient la carte avec votre trace, l’allure, le D+ et la FC, mise à jour toutes les 10 s, même écran éteint, et après la séance la trace complète. Le lien est secret et propre à chaque séance. Sous les données, un profil d’altitude se dessine en même temps que la course (point blanc = position actuelle). La première fois, Android demande l’autorisation d’envoyer des SMS ; si elle est refusée, ouvrez Réglages > Applications > Coach Running, autorisez les paramètres restreints, puis Autorisations > SMS.</p>
+    <p><b>Suivi en direct</b> : réglez une fois dans la roue ⚙ « Partage du suivi en direct » : votre prénom et les numéros qui recevront le lien (« Ajouter depuis mes contacts » les choisit dans votre répertoire). Avant chaque séance, cochez « Partager mon suivi » sur l’écran « Nouvelle séance » : au démarrage, le lien part tout seul par SMS (vous pouvez aussi le renvoyer à la main depuis la roue). Vos proches touchent le lien, sans rien installer : ils voient la carte avec votre trace, l’allure, le D+ et la FC, mise à jour toutes les 10 s, même écran éteint, et après la séance la trace complète. Le lien est secret et propre à chaque séance. Sous les données, un profil d’altitude se dessine en même temps que la course (point blanc = position actuelle). La première fois, Android demande l’autorisation d’envoyer des SMS ; si elle est refusée, ouvrez Réglages > Applications > Coach Running, autorisez les paramètres restreints, puis Autorisations > SMS.</p>
     <p><b>Sauvegarde automatique</b> : à chaque fois que vous quittez l’appli, vos données sont copiées dans Téléchargements/Coach Running (fichier « Coach-Running_sauvegarde.json », écrasé à chaque fois). Pour restaurer : roue ⚙, « Restaurer la dernière sauvegarde » (ou « J’ai déjà une sauvegarde » au premier lancement). Si Android refuse la lecture directe, le sélecteur s’ouvre dans le bon dossier ; sinon « Importer un fichier ».</p>
     <p><b>Durée prévue</b> : renseignez-la dans les réglages (pré-remplie avec la séance du jour) ; à l’échéance, 4 vibrations et un bandeau, mais l’enregistrement continue.</p>
     <p>« Démarrer la séance » lance le suivi GPS dans un service Android : il continue écran éteint, une notification reste affichée. La carte plein écran (plan IGN) montre votre trace ; dans le coin : chrono, distance, D+, allure, allure moyenne, FC ; en bas, le profil d’altitude se met à jour en direct.</p>
@@ -606,7 +636,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p><b>Terminer</b> demande toujours confirmation (bouton, retour Android, onglets). La séance est enregistrée avec sa carte, copiée dans Téléchargements/Coach Running (GPX + image de la carte), et une sauvegarde complète est écrite tout de suite. Si l’appli est fermée en cours de route, elle reprend la séance.</p></details>
   <details class="card"><summary><b>Historique, montre COROS et compteur Bryton</b></summary>
     <p><b>Zones cardiaques</b> : dans l’onglet Courbes, la courbe « Fréquence cardiaque » (moyenne des séances) et celle du détail d’une activité sont fond coloré par vos zones (Z1 à Z5, les mêmes que dans Plan), avec leur légende en bpm. Sous la carte d’une sortie, une légende donne les couleurs des pentes.</p>
-    <p><b>Évolutions des versions</b> : dans la roue ⚙, rubrique « Sauvegarde et mises à jour », le cadre « Évolutions des versions » ouvre la liste de ce que chaque version a apporté (équivalent du PDF des évolutions, intégré à l’appli).</p>
+    <p><b>Évolutions des versions</b> : dans la roue ⚙, rubrique « Mises à jour », le cadre « Évolutions des versions » ouvre la liste de ce que chaque version a apporté (équivalent du PDF des évolutions, intégré à l’appli).</p>
     <p><b>Détail des séances</b> : chaque footing et chaque sortie longue indique maintenant l’échauffement (5 ou 10 min très faciles), le corps de séance, le retour au calme (5 min), l’allure cible et l’allure max (« pas plus vite que… ») sur route, et la FC à ne pas dépasser. Fractionné et seuil précisent 15 min d’échauffement et 10 min de retour au calme.</p>
     <p><b>RPE automatique</b> : si la FC a été enregistrée pendant la séance (ceinture ou montre), l’effort ressenti demandé à la fin est déjà réglé d’après votre FC moyenne rapportée à votre FC max ; vous pouvez la corriger. Sans FC, elle reste à 6. Les séances importées sont estimées de la même façon. Au premier lancement de cette version, le RPE des séances passées qui ont une FC a été recalculé une fois d’après leur FC moyenne (la charge et les allègements de séances s’en trouvent ajustés).</p>
     <p><b>Récap annuelle</b> : en haut de l’Historique, choisissez une année pour voir le nombre d’activités, la durée, les kilomètres et le dénivelé positif. Elle suit le filtre par type d’activité. Les récaps mensuels affichent aussi les kilomètres.</p>
@@ -618,8 +648,8 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p><b>Trace pour une sortie longue</b> : dans « Programme » (et sur l’écran du jour quand la sortie longue est prévue), le bouton « Associer une trace GPX à cette sortie » mémorise un parcours pour ce jour précis. En démarrant la séance ce jour-là, la trace est chargée et « Suivre ce parcours » passe sur OUI. « Changer » la remplace, « Retirer » l’enlève. Les traces des jours passés sont effacées au bout de 14 jours.</p>
     <p><b>Sauvegarde complète</b> : en plus des séances, du profil et du partage/SOS, la sauvegarde contient maintenant tous vos réglages de sortie (activité par défaut, récap, écran allumé, distance d’alerte hors parcours, alertes), le parcours GPX chargé, les traces associées aux sorties longues, le mode de trace (pente ou FC) et le choix année civile ou saison. La restauration ne remplace pas ce que vous avez déjà réglé sur le téléphone.</p>
     <p><b>Carte pendant la sortie</b> (suite) : le bouton « N » (sous ⚙) alterne entre nord en haut (N) et carte orientée dans le sens du déplacement (↑). En mode ↑, le sens de la course est toujours vers le haut de l’écran et vous apparaissez dans le bas de l’écran, le chemin devant vous. Dès que vous déplacez la carte avec le doigt, elle repasse nord en haut le temps de la regarder, puis reprend l’orientation au recentrage (8 s ou bouton ⌖). Le bouton ▴ en haut à droite de la fenêtre des données la replie (chrono, distance, FC et allure sur une ligne) ; ▾ la redéplie.</p>
-    <p><b>Virages</b> : en suivant un parcours GPX, un bandeau jaune annonce chaque virage et changement de direction (même léger, dès 28°) dans les 200 m (« ↱ Tournez à droite dans 80 m »), avec une vibration à 170 m puis une seconde à l’approche (40 m) : 1 vibration pour la droite, 2 pour la gauche. Les virages sont déduits de la forme du tracé, sans nom de rue ; cases « Indications aux virages » dans « Avant de partir » pour les couper.</p>
-    <p><b>Rappel de ravitaillement</b> : dans « Avant de partir », cochez « Rappel de ravitaillement » et réglez le premier rappel (minutes depuis le départ) et le rythme suivant (vide = une seule fois). À chaque échéance : 2 vibrations, 2 bips et un message « Ravitaillement ».</p>
+    <p><b>Virages</b> : en suivant un parcours GPX, un bandeau jaune annonce chaque virage et changement de direction (même léger, dès 28°) dans les 200 m (« ↱ Tournez à droite dans 80 m »), avec une vibration à 170 m puis une seconde à l’approche (40 m) : 1 vibration pour la droite, 2 pour la gauche. Les virages sont déduits de la forme du tracé, sans nom de rue ; case « Indications aux virages » dans la roue ⚙, « Réglages de séance », pour les couper.</p>
+    <p><b>Rappel de ravitaillement</b> : dans la roue ⚙, « Réglages de séance », cochez « Rappel de ravitaillement » et réglez le premier rappel (minutes depuis le départ) et le rythme suivant (vide = une seule fois). À chaque échéance : 2 vibrations, 2 bips et un message « Ravitaillement ».</p>
     <p><b>Pente</b> : pendant la sortie, la case « Pente » affiche le pourcentage de pente sur les 50 derniers mètres environ (+ en montée, − en descente ; orange au-delà de +8 %, bleu en dessous de −8 %). Elle vient de l’altitude du GPS, lissée : elle réagit avec un peu de retard et reste approximative. « -- » tant que 30 m n’ont pas été parcourus ou sans altitude.</p>
     <p><b>Jours de repos</b> : quand vous avez enregistré une activité un jour prévu en repos, le planning de la semaine et le Programme affichent l’activité faite (✅) à la place de « Repos ».</p>
     <p><b>Puissance estimée</b> : sans capteur de puissance, la case « Puiss. est. » affiche une estimation en watts pendant la sortie, calculée avec votre poids (Profil), la vitesse et la pente. Course et marche : modèle de coût énergétique de Minetti (rendement 0,25), à comparer entre vos sorties plutôt qu’à un capteur du type Stryd. Vélo, VTT, gravel : résistances de pente, de roulement et de l’air (vélo 9 kg, VTT 13 kg, position moyenne). Home trainer : puissance réelle du trainer. Elle n’apparaît que si le type d’activité choisi est Course, Trail, Course mixte, Marche, Vélo route, VTT ou Gravel, et à partir de quelques secondes de mouvement GPS. La moyenne est enregistrée avec « ~ » et « (estimée) » dans l’Historique, et la courbe de puissance apparaît dans Détail d’une activité.</p>
@@ -633,7 +663,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p><b>Partager une trace</b> : dans le détail d’une sortie, « 📤 Partager la trace (GPX) » ouvre la fenêtre de partage Android (messagerie, mail, Drive…) pour envoyer le fichier GPX à quelqu’un. Il faut que la sortie ait une trace GPS.</p>
     <p>Pour chaque activité : plan IGN ou photos aériennes au choix (ou image enregistrée pendant la séance), courbes d’allure, FC et altitude. Le dénivelé est corrigé avec l’altimétrie IGN quand elle répond.</p>
     <p><b>Puissance</b> : onglet « Puissance » des courbes (en haut de la page) : puissance moyenne de chaque sortie, course/marche ou vélo. Elle est mesurée quand la montre ou un capteur la fournit, sinon estimée (~) d’après l’allure, la pente et votre poids (profil). Le détail d’une activité donne la courbe, la moyenne, le maximum et les W/kg. À la synchronisation, la puissance et le D+ de la montre sont repris en priorité (Android demande une fois l’autorisation « Puissance » de Health Connect) ; l’estimation et la correction IGN ne servent que s’ils manquent. Si Health Connect ne donne pas le D+, il est calculé sur l’altitude du parcours de la montre ; l’import d’un fichier .fit exporté de l’appli COROS (bouton d’import de l’Historique) reprend le D+ et la puissance moyenne enregistrés par la montre. Si votre montre n’écrit pas la puissance dans Health Connect, l’appli garde l’estimation.</p></details>
-  <details class="card" open><summary><b>Sauvegarde et mises à jour</b></summary>
+  <details class="card" open><summary><b>Mises à jour</b></summary>
     <p id="upd-st" class="mute">Version : vérification…</p><button class="alt" id="upd-chk">Vérifier les mises à jour</button>
     <div style="border:2px solid var(--acc);border-radius:16px;padding:12px;margin:12px 0"><b>Évolutions des versions</b><p class="mute" style="margin:4px 0 8px">Ce que chaque version a apporté, de la plus récente à la plus ancienne (comme le PDF des évolutions).</p><button class="alt" id="evo-open">📋 Voir les évolutions</button></div>
     <p>Roue ⚙, « Exporter l’historique » : sauvegarde complète (profil, séances, traces, cartes, prénom et numéros du partage) dans Téléchargements/Coach Running ; le fichier « Coach-Running_sauvegarde.json » remplace le précédent. Restaurez-la après une désinstallation. Au lancement, l’appli compare sa version à la dernière Release GitHub et affiche « Mise à jour disponible » : touchez pour télécharger l’APK puis installez-le. Pour un proche qui installe l’appli : même page des Releases (github.com/pascalconiasse-wq/coach-running-Android/releases), autoriser l’installation d’applis inconnues ; il sera averti des mises à jour à l’ouverture de l’appli.</p></details>
@@ -1344,16 +1374,14 @@ function renderCoach(){
     const c=document.createElement("div");c.className="card "+cls;const a=document.createElement("h2");a.textContent=h;const p=document.createElement("p");p.textContent=t;c.append(a,p);
     btns.forEach(([n,f,alt])=>{const b=document.createElement("button");b.type="button";if(alt)b.className="alt";b.textContent=n;b.onclick=f;c.appendChild(b)});box.appendChild(c);return c;
   };
-  const go=(id)=>{show("prof");const e=$(id);if(e)e.scrollIntoView({block:"start"})},td=today(),snz=(k,n)=>{prefs[k]=iso(new Date(Date.now()+n*DAY));persistP();renderPlan()};
-  /* 1. débrief en attente (3 derniers jours) */
-  const w=sessions.filter(x=>x.date<=td&&x.date>=iso(new Date(Date.now()-2*DAY))&&!x.dbf).sort((a,b)=>a.date!==b.date?(a.date<b.date?1:-1):(b.ts||0)-(a.ts||0))[0];
-  if(w)card("","Comment s’est passée votre sortie ?",(SPORTS[w.sport]||"Course")+" du "+fmtDate(w.date).slice(0,5)+" · "+durText(w)+(w.km?" · "+dec(w.km)+" km":"")+". Effort, fatigue, douleur : 10 secondes pour adapter la suite.",[["Faire le débrief",()=>dbfOpen(w)],["Ignorer",()=>{w.dbf={skip:1};persist();renderPlan()},1]]);
-  /* 2. décision */
-  const A=dbfAdvice();
-  if(A&&(dGap(A.src.date,td)<=1||A.k!=="same")){
-    const B=[["Modifier le débrief",()=>dbfOpen(A.src),1]];
-    if(A.k==="light"||A.k==="rest")B.unshift([A.keep?"Appliquer l’ajustement":"Garder la séance prévue",()=>{if(A.keep)delete A.src.dbf.keep;else A.src.dbf.keep=1;persist();renderPlan()},1]);
-    card(A.k==="rest"||(A.k==="race"&&A.pain>=2)?"warnc":A.k==="light"?"amb":"okc","Votre prochaine séance",advText(A)+(A.pain>=2?" Tant que la douleur dure, mettez le débrief à jour ; si elle persiste plus de quelques jours ou s’aggrave, consultez un médecin ou un kiné.":""),B);
+  const go=id=>{const e=$(id);if(e){e.classList.remove("fold");e.scrollIntoView({block:"start"})}},td=today(),snz=(k,n)=>{prefs[k]=iso(new Date(Date.now()+n*DAY));persistP();renderPlan()};
+  /* décision après débrief : une ligne sous la semaine, seulement si quelque chose change */
+  const adv=$("adv");adv.innerHTML="";const A=dbfAdvice();
+  if(A&&(A.k==="light"||A.k==="rest"||(A.k==="race"&&(A.pain>=2||A.fat>=2)))){
+    const p=document.createElement("p");p.textContent=(A.keep?"":"⚠ ")+advText(A)+(A.pain>=2?" Si la douleur dure ou s’aggrave, consultez.":"");
+    /* aujourd’hui : la raison est déjà dans la carte du jour */
+    if(A.date===td&&!A.keep&&A.k!=="race")p.textContent=A.pain>=2?"Si la douleur dure ou s’aggrave, consultez.":"";if(p.textContent)adv.append(p);
+    if(A.k!=="race"){const b=document.createElement("button");b.type="button";b.className="lnk";b.textContent=A.keep?"Appliquer l’ajustement":"Garder la séance prévue";b.onclick=()=>{if(A.keep)delete A.src.dbf.keep;else A.src.dbf.keep=1;persist();renderPlan()};adv.append(b)}
   }
   /* 3. résultat du test de FC max, ou nouvelle FC max mesurée */
   const T0=sessions.filter(x=>x.tst==="fcmax"&&!x.tstD&&x.date>=iso(new Date(Date.now()-30*DAY))).pop(),mx=hrZones().max,est=!profile.fcmax;
@@ -1369,13 +1397,14 @@ function renderCoach(){
   const P=fcProp();
   if(P){
     const odd=P.hrPk>Math.round(208-.7*profile.age)+20;
-    card("warnc","Nouvelle FC max ?","Le "+fmtDate(P.date).slice(0,5)+" ("+(SPORTS[P.sport]||"Course")+"), votre FC est restée à "+P.hrPk+" bpm ou plus pendant au moins 10 s. Votre FC max "+(est?"estimée":"réglée")+" est de "+mx+" bpm. Les pics brusques sont déjà écartés."+(odd?" Cette valeur est inhabituelle pour votre âge : vérifiez que le capteur était bien en place.":""),[
-      ["Adopter "+P.hrPk+" bpm et recalculer mes zones",()=>setFcMax(P.hrPk,"sortie du "+fmtDate(P.date))],
+    card("warnc","Nouvelle FC max ?","Le "+fmtDate(P.date).slice(0,5)+" ("+(SPORTS[P.sport]||"Course")+"), FC tenue au moins 10 s : "+P.hrPk+" bpm. FC max "+(est?"estimée":"actuelle")+" : "+mx+" bpm."+(odd?" Cette valeur est inhabituelle pour votre âge : vérifiez que le capteur était bien en place.":""),[
+      ["Adopter "+P.hrPk+" bpm",()=>setFcMax(P.hrPk,"sortie du "+fmtDate(P.date))],
       ["Ignorer cette mesure",()=>{sessions.forEach(x=>{if(x.id===P.id)x.hrNo=1});persist();renderPlan()},1]]);
   }
+  {const tb=document.querySelector('.tab[data-t="prof"]');if(tb)tb.classList.toggle("dot",!!(T0||P||vmaDue()))}
   /* 4. un seul rappel de test à la fois */
   const V=vmaDue(),F0=!V&&!T0&&!P?fcDue():null;
-  if(V)card("","Test demi-Cooper",V.w?"Votre dernier test VMA date de "+V.w+" semaines : "+(V.w>=8?"refaites-le":"c’est le moment de le refaire (toutes les 6 à 8 semaines)")+". 6 minutes à fond sur du plat, à la place d’une séance de fractionné ou de seuil ; distance en mètres ÷ 100 = VMA, et vos allures sont recalculées.":"6 minutes à fond sur du plat : distance en mètres ÷ 100 = VMA. Vos allures seront calées dessus et l’appli pourra estimer votre temps sur l’objectif.",[["Aller au test",()=>go("vma-card")],["Me le rappeler dans une semaine",()=>snz("vmaSnz",7),1]]);
+  if(V)card("","Test VMA à "+(V.w?"refaire":"faire"),(V.w?"Dernier test il y a "+V.w+" semaines. ":"")+"6 minutes à fond sur du plat, à la place d’une séance rapide : vos allures seront recalculées.",[["Aller au test",()=>go("vma-card")],["Me le rappeler dans une semaine",()=>snz("vmaSnz",7),1]]);
   if(F0)card("","Vérifier votre FC max",F0.t,[["Voir le test guidé",()=>go("fct-card")],["Plus tard (30 jours)",()=>snz("fcSnz",30),1]]);
 }
 /* Test de FC max guidé : une séance en direct avec étapes annoncées */
@@ -1416,10 +1445,10 @@ function raceEst(g){
 }
 const fmtHM=s=>{const m=Math.round(s/60);return m>=60?Math.floor(m/60)+" h "+pad2(m%60):m+" min"};
 function estText(g){
-  const e=raceEst(g);if(!e)return "Temps estimé : faites le test demi-Cooper (onglet Profil) pour l’obtenir.";
-  let t="⏱ Temps estimé à votre forme actuelle : "+fmtHM(e.t)+" (entre "+fmtHM(e.lo)+" et "+fmtHM(e.hi)+"), d’après "+e.src+", "+dec(g.km)+" km"+(g.dplus?" et "+g.dplus+" m D+ ("+dec(Math.round(e.k*10)/10)+" km-effort)":"")+".";
+  const e=raceEst(g);if(!e)return "Temps estimé : faites le test VMA (Profil) pour l’obtenir.";
+  let t="⏱ Temps estimé : "+fmtHM(e.t)+" ("+fmtHM(e.lo)+" à "+fmtHM(e.hi)+").";
   if(g.sec){const q=g.sec/e.t;t+=" Temps visé "+fmtHM(g.sec)+" : "+(q>=1.1?"prudent, vous avez de la marge.":q>=.97?"réaliste.":q>=.9?"ambitieux, il faudra progresser d’ici là.":"très ambitieux par rapport à votre niveau actuel : gardez un objectif de repli.")}
-  if(e.x)t+=" Le demi-Cooper donnera une estimation plus fiable.";
+  if(e.x)t+=" À affiner avec le test VMA (Profil).";
   return t;
 }
 
@@ -1428,13 +1457,13 @@ function renderPlan(){
   if(profile&&profile.free){
     try{renderZones();renderVma();renderFct()}catch(e){}
     $("sess").textContent="Enregistrer une activité";$("why").textContent="Mode sans objectif : pas de coaching, vos sorties sont simplement enregistrées (GPS, cardio, altitude, suivi en direct).";
-    $("tgt").textContent="";$("go").textContent="Démarrer l’enregistrement";
+    $("tgt").textContent=$("tshort").textContent="";$("tgt-d").classList.add("hidden");$("why").classList.remove("hidden");$("go").textContent="Démarrer une activité";
     $("sub").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
     $("today").style.setProperty("--tc","#2F6BFF");return;
   }
   const W=weekPlan(),plan=W.days,planned=plan[todayIdx()].t,adj=plan[todayIdx()].adj,r=recommend(planned,adj);
   $("sess").textContent=(W.ctx.kind==="trail"?"Trail":W.ctx.kind==="mixte"?"Course mixte":"Course route")+" : "+NAMES[r.session];
-  $("why").textContent=adj?adj:r.session!==planned?"Séance allégée : votre charge sur 7 jours dépasse 1,5 fois votre moyenne.":planned==="REST"?"Jour de repos prévu dans votre semaine.":"Séance prévue dans votre semaine.";
+  $("why").textContent=adj?adj:r.session!==planned?"Séance allégée : votre charge sur 7 jours dépasse 1,5 fois votre moyenne.":planned==="REST"?"":"";
   const info=r.session===planned?plan[todayIdx()]:sessInfo(r.session,W.ctx);
   $("tgt").textContent=[info.m?info.m+" min":"",info.d,target(r.session,W.ctx.kind,info.hill)].filter(Boolean).join(" · ");
   if(planned==="RACE")$("sess").textContent="Jour de course : "+goalName();
@@ -1443,15 +1472,18 @@ function renderPlan(){
   renderGoal(W);renderZones();renderVma();renderFct();renderExtras();planWeekly();
   $("today").style.setProperty("--tc",TCOL[r.session]||"#2F6BFF");
   $("sub").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
-  $("go").textContent=r.session==="REST"?"Courir quand même":"Démarrer la séance";
+  $("go").textContent=r.session==="REST"?"Démarrer une activité":"Démarrer la séance";
+  if(r.session==="REST"){$("sess").textContent="Repos aujourd’hui";$("tgt").textContent=""}
+  $("tshort").textContent=shortTgt(r.session,W.ctx.kind,info);
   /* séance prévue déjà faite aujourd'hui (même enregistrée par la montre ou importée) : on l'enlève du plan */
   const dn=sessions.filter(x=>x.date===today());
   if(planned!=="REST"&&dn.length){
     const mm=dn.reduce((t,x)=>t+x.min,0),kk=dn.reduce((t,x)=>t+(x.km||0),0),dd=dn.reduce((t,x)=>t+(x.dplus||0),0);
     $("sess").textContent="Séance du jour faite ✓";
-    $("why").textContent="Enregistrée : "+durMin(mm)+(kk>0?" · "+dec(Math.round(kk*10)/10)+" km":"")+(dd>0?" · D+ "+dd+" m":"")+". Rien d’autre de prévu aujourd’hui.";
-    $("tgt").textContent="";$("go").textContent="Faire une autre séance";
+    $("why").textContent="Enregistrée : "+durMin(mm)+(kk>0?" · "+dec(Math.round(kk*10)/10)+" km":"")+(dd>0?" · D+ "+dd+" m":"")+".";
+    $("tgt").textContent="";$("tshort").textContent="";$("lr-trace").innerHTML="";$("go").textContent="Démarrer une activité";
   }
+  $("tgt-d").classList.toggle("hidden",!$("tgt").textContent&&!$("lr-trace").children.length);$("why").classList.toggle("hidden",!$("why").textContent);
   $("week").innerHTML="";
   const off=+$("mv-w").value,pl=weekPlan(off).days;
   for(let d=1;d<=7;d++){
@@ -1477,7 +1509,7 @@ function show(id){
   for(const s of ["setup","plan","prog","acts","live","stats","help","prof"])$(s).classList.toggle("hidden",s!==id);
   document.querySelector("nav").classList.toggle("hidden",id==="setup");
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.t===id)));
-  if(id==="plan")renderPlan();
+  if(id==="plan")renderPlan();else if(id!=="setup")try{renderCoach()}catch(e){}
   if(id==="stats")renderStats();
   if(id==="prog")renderProg();
   if(id==="acts")renderActs();
@@ -1511,7 +1543,10 @@ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{if(liveOn){if(b.data
    "l-sdel":"Délai avant l’envoi réel : permet d’annuler une fausse manip. 0 = envoi immédiat.",
    "l-recap":"Un récap vibre et s’affiche tous les 1 ou 5 km (km, temps, allure, D+), et part par SMS si le partage est réglé.",
    "l-maxpace":"Alerte (3 vibrations) si vous allez plus vite que cette allure.",
-   "l-dur":"Durée prévue : à l’échéance, 4 vibrations et un bandeau, l’enregistrement continue."
+   "l-dur":"Durée prévue : à l’échéance, 4 vibrations et un bandeau, l’enregistrement continue.",
+   "g-dur":"À l’échéance, 4 vibrations et un bandeau, l’enregistrement continue. Vide : durée de la séance du plan.",
+   "g-maxpace":"Alerte (3 vibrations) si vous courez plus vite que cette allure. Ne s’applique pas au vélo.",
+   "g-cap":"Alerte (3 vibrations) au-dessus de cette FC, dans toutes les séances. Vide : la valeur suit la séance du plan."
   };
   Object.keys(H).forEach(id=>{
     const el=$(id);if(!el)return;
@@ -1976,27 +2011,48 @@ function onPos(p){
   addPt(p.timestamp,c.latitude,c.longitude,c.altitude,0);paint();
 }
 
+/* L'essentiel d'une séance en une ligne */
+function shortTgt(t,kind,inf){
+  if(!inf||t==="REST"||t==="RACE"||t==="STRENGTH")return inf&&inf.m?inf.m+" min":"";
+  const pc=paces(),hill=inf.hill&&t!==LG,o=[inf.m?inf.m+" min":""];
+  if(hill)o.push("effort "+(t===I?8:7)+"/10");else if(pc&&kind!=="trail"&&!inf.hill)o.push("≈ "+fmtP(pc[t])+" /km");
+  o.push("FC max "+capFor(t,inf.hill)+" bpm");return o.filter(Boolean).join(" · ");
+}
+/* Séance du plan à lancer, ou null : repos, déjà faite, mode sans objectif */
+let preP=null;
+function preFill(){
+  const run=CAPS.includes(liveSport),p=run?preP:null;
+  $("l-recap").value=String(prefs.recap||0);$("l-keep").checked=!!prefs.keep;
+  $("l-maxpace").value=run&&prefs.gPace||"";
+  $("l-dur").value=prefs.gDur||(p&&p.inf.m)||"";
+  $("l-cap").value=prefs.gCap||(p?capFor(p.t,p.inf.hill):run&&!profile.free?capFor(E):"")||"";
+  liveSegs=p&&p.inf.seg||null;
+  $("livetgt").textContent=p?NAMES[p.t]+" · "+shortTgt(p.t,p.kind,p.inf):"Activité libre";
+}
 function startSession(){
-  if(profile.free){
-    liveSport=prefs.sport||"RUN_ROUTE";$("l-sport").value=liveSport;setUnits();
-    $("l-recap").value=String(prefs.recap||0);$("l-keep").checked=!!prefs.keep;$("l-maxpace").value="";$("l-cap").value="";$("l-dur").value="";
-    $("livetgt").textContent="Enregistrement libre";liveSegs=null;liveTst="";
-    liveLoad();livePre(true);show("live");return;
+  liveTst="";preP=null;
+  if(!profile.free&&!sessions.some(x=>x.date===today())){
+    const W=weekPlan(0),x=W.days[todayIdx()],t=recommend(x.t,x.adj).session;
+    if(t!=="REST"&&t!=="STRENGTH")preP={t:t,kind:W.ctx.kind,inf:t===x.t?x:sessInfo(t,W.ctx)};
+    if(preP)liveSport=W.ctx.kind==="trail"?"RUN_TRAIL":W.ctx.kind==="mixte"?"RUN_MIXED":"RUN_ROUTE";
   }
-  const W=weekPlan(0),t=recommend(W.days[todayIdx()].t,W.days[todayIdx()].adj).session;liveTst="";
-  liveSport=profile.free?(prefs.sport||"RUN_ROUTE"):(W.ctx.kind==="trail"?"RUN_TRAIL":W.ctx.kind==="mixte"?"RUN_MIXED":"RUN_ROUTE");$("l-sport").value=liveSport;setUnits();
-  $("l-recap").value=String(prefs.recap||0);$("l-keep").checked=!!prefs.keep;$("l-maxpace").value="";
-  const planned=W.days[todayIdx()].t,inf=t===planned?W.days[todayIdx()]:sessInfo(t,W.ctx),pm=inf&&inf.m;$("l-dur").value=t!=="REST"&&pm>0?pm:"";
-  $("l-cap").value=capFor(t,inf&&inf.hill)||"";
-  const tt=t==="REST"?"restez en zone 2":target(t,W.ctx.kind,inf&&inf.hill);
-  $("livetgt").textContent=NAMES[t]+(tt?" · "+tt:"");
-  liveSegs=t!=="REST"&&inf&&inf.seg?inf.seg:null;
-  if(t==="LONG_RUN"){const lr=lrGet()[today()];if(lr){try{localStorage.setItem("coach_route",JSON.stringify(lr));localStorage.setItem("coach_routeon","1");loadRoute();routeInfo()}catch(e){}}}
-  /* écran de préparation : réglages puis « Démarrer » */
+  if(!preP)liveSport=prefs.sport||"RUN_ROUTE";
+  $("l-sport").value=liveSport;setUnits();preFill();
+  if(preP&&preP.t==="LONG_RUN"){const lr=lrGet()[today()];if(lr){try{localStorage.setItem("coach_route",JSON.stringify(lr));localStorage.setItem("coach_routeon","1");loadRoute();routeInfo()}catch(e){}}}
   liveLoad();livePre(true);show("live");
 }
-(function(){const s=$("l-sport");["RUN_ROUTE","RUN_TRAIL","RUN_MIXED","WALK","MTB","GRAVEL","CYCLING","TRAINER","HORSE","OTHER"].forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=SPORTS[k];s.appendChild(o)});s.onchange=()=>{liveSport=s.value;setUnits();trUI()}})();
+/* Réglages de séance : dans la roue ⚙ ; pendant une sortie, accessibles sous la carte (bouton ⚙) */
+function placeSet(live){
+  const c=$("sesset");if(live){c.classList.remove("fold");$("end").before(c)}else if(c.parentNode.id!=="help")$("set-slot").after(c);
+}
+function gearLoad(){
+  $("g-cap").value=prefs.gCap||"";$("g-maxpace").value=prefs.gPace||"";$("g-dur").value=prefs.gDur||"";
+  $("l-recap").value=String(prefs.recap||0);$("l-keep").checked=!!prefs.keep;liveLoad();
+}
+["g-cap","g-maxpace","g-dur"].forEach(i=>$(i).addEventListener("input",()=>{prefs.gCap=+$("g-cap").value||"";prefs.gPace=parsePace($("g-maxpace").value)?$("g-maxpace").value.trim():"";prefs.gDur=+$("g-dur").value||"";persistP()}));
+(function(){const s=$("l-sport");["RUN_ROUTE","RUN_TRAIL","RUN_MIXED","WALK","MTB","GRAVEL","CYCLING","TRAINER","HORSE","OTHER"].forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=SPORTS[k];s.appendChild(o)});s.onchange=()=>{liveSport=s.value;setUnits();trUI();if(!liveOn&&!liveTst)preFill()}})();
 function livePre(on){
+  placeSet(!on);
   $("lwrap").classList.toggle("hidden",on);$("end").classList.toggle("hidden",on);$("lstart").classList.toggle("hidden",!on);
   $("gmsg").classList.toggle("hidden",on);$("prehd").classList.toggle("hidden",!on);
 }
@@ -2232,7 +2288,7 @@ function endLive(){
   prefs.liveId="";persistP();
   keepScreen(false);
   try{localStorage.removeItem(LKEY)}catch(e){}
-  $("cfm").classList.add("hidden");setFull(false);
+  $("cfm").classList.add("hidden");setFull(false);placeSet(false);
   loadRoute();routeInfo();
 }
 function gpxText(rec){
@@ -2307,7 +2363,7 @@ $("cfm-save").onclick=async()=>{
   endLive();persistM();
   autoBackup(true);
   if(hasG)ignAlti(rec.id);
-  show(rec.tst?"plan":"stats");
+  show(rec.tst?"prof":"stats");
   if(note){const m=$("bmsg");if(m)m.textContent=note.trim()}
 };
 
@@ -2316,7 +2372,7 @@ $("cfm-save").onclick=async()=>{
 window.onNativeHr=b=>{if(b>0){if(liveOn)hrT.push([Date.now(),b]);$("msg").textContent="";lastHr=b;setBad();$("hr").textContent=b}};
 window.onNativeMsg=t=>{
   if(/^Cardio connecté : /.test(t)){$("bhr").textContent="❤ "+t.replace(/^Cardio connecté : /,"")+" · reconnecter";$("msg").textContent="";return}
-  if(/^Cardio déconnecté/.test(t))$("bhr").textContent="Connecter la ceinture ou montre (FC)";
+  if(/^Cardio déconnecté/.test(t))$("bhr").textContent="❤ Connecter le cardio";
   $("msg").textContent=t};
 /* Home trainer (Bluetooth FTMS / puissance) : lecture seule */
 let trPw=[],trCad=[],trRaw=[],trDist=0,trLastT=0,trOn=false;
@@ -2500,10 +2556,12 @@ function drawDonut(parts,center){
   parts.forEach(p=>{const a1=a0+p.v/tot*Math.PI*2;g.beginPath();g.arc(cx,cy,R,a0,a1);g.arc(cx,cy,r,a1,a0,true);g.closePath();g.fillStyle=p.color;g.fill();a0=a1});
   g.fillStyle=C.ink;g.textAlign="center";g.font="800 28px 'Barlow Semi Condensed',system-ui,sans-serif";g.fillText(center,cx,cy+8);
 }
+let chAll=false;
 function renderCharts(){
   const box=$("chips");
   if(!box.children.length)CHARTS.forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c[1];b.onclick=()=>{chartKind=c[0];renderCharts()};box.appendChild(b)});
-  Array.from(box.children).forEach((b,i)=>b.setAttribute("aria-pressed",String(CHARTS[i][0]===chartKind)));
+  {let m=$("ch-more");if(!m){m=document.createElement("button");m.id="ch-more";m.className="lnk";m.style.cssText="width:auto;margin:0;padding:6px";m.onclick=()=>{chAll=!chAll;renderCharts()};box.after(m)}m.textContent=chAll?"Moins de courbes":"Plus de courbes"}
+  Array.from(box.children).forEach((b,i)=>{const k=CHARTS[i][0];b.setAttribute("aria-pressed",String(k===chartKind));b.classList.toggle("hidden",!chAll&&k!==chartKind&&!["charge","km","dplus","allure","fc"].includes(k))});
   const def=CHARTS.find(c=>c[0]===chartKind);
   $("ch-title").textContent=def[2];$("insight").textContent=def[3];$("empty").textContent="";
   const empty=m=>{canvasCtx();$("legend").innerHTML="";$("empty").textContent=m};
@@ -2871,7 +2929,7 @@ function renderGoal(W){
   const days=Math.ceil((new Date(g.date+"T00:00:00")-new Date().setHours(0,0,0,0))/DAY);
   if(days<0){el.textContent="Votre objectif ("+goalName()+") est passé. Définissez-en un nouveau dans votre profil.";return}
   $("cd").textContent="J−"+days;$("pill").textContent=c.phase;$("pill").style.background=PCOL[c.phase]||"#8A97B8";
-  let t=goalName()+" le "+fmtDate(g.date)+" · J−"+days+" · phase "+c.phase.toLowerCase()+" · préparation "+(c.kind==="trail"?"trail":"route");
+  let t=goalName()+" le "+fmtDate(g.date);
   if(g.sec)t+=" · allure visée "+fmtP(g.sec/g.km)+" /km"+(g.dplus?" ("+fmtP(g.sec/effKm(g))+" /km-effort)":"");
   if(Math.ceil(days/7)<interp(MINW,effKm(g))*(profile.level==="debutant"?1:.75))t+=". Délai court pour cet objectif : abordez-le avec prudence ou visez une distance plus courte.";
   el.textContent=t;
@@ -3276,10 +3334,11 @@ function renderActs(){
       a.onclick=()=>{if(traces[s.id]){detailId=s.id;show("stats");$("d-sel").scrollIntoView()}else{more.style.display=more.style.display==="none"?"block":"none"}};
       a.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();a.click()}};
       if(!traces[s.id]){const d=document.createElement("div");d.append(more);a.append(d)}
-      if(traces[s.id]){const b3=document.createElement("button");sb(b3,"Détail");b3.onclick=()=>{detailId=s.id;show("stats");$("d-sel").scrollIntoView()};c.append(b3)}
-      if(s.date<=today()&&(s.dbf&&s.dbf.f!=null||s.date>=iso(new Date(Date.now()-14*DAY)))){const b4=document.createElement("button");sb(b4,"Débrief");b4.onclick=()=>dbfOpen(s);c.append(b4)}
+      const act=document.createElement("div");act.className="hidden";act.style.cssText="flex-basis:100%;text-align:right;padding-top:8px";
+      if(traces[s.id]){const b3=document.createElement("button");sb(b3,"Détail");b3.onclick=()=>{detailId=s.id;show("stats");$("d-sel").scrollIntoView()};act.append(b3)}
+      if(s.date<=today()){const b4=document.createElement("button");sb(b4,"Débrief");b4.onclick=()=>dbfOpen(s);const nw=!(s.dbf&&s.dbf.f!=null)&&s.date>=iso(new Date(Date.now()-3*DAY));(nw?c:act).append(b4)}
       if(s.dbf&&s.dbf.f!=null){const n=document.createElement("small");n.className="mute";n.style.cssText="display:block;margin-top:4px";n.textContent=dbfText(s);a.append(n)}
-      c.append(b1,b2);li.append(a,c);ul.appendChild(li);
+      act.append(b1,b2);const bm=document.createElement("button");sb(bm,"⋯");bm.setAttribute("aria-label","Actions");bm.onclick=()=>act.classList.toggle("hidden");c.append(bm);c.style.whiteSpace="nowrap";li.style.flexWrap="wrap";a.style.flex="1";li.append(a,c,act);ul.appendChild(li);
     });
     det.append(sm,ul);det.open=gi===0;box.appendChild(det);
   });
@@ -3496,7 +3555,7 @@ window.onHealthData=json=>{
   hmsg(recu+" séance(s) lue(s) dans Health Connect"+(recu?" (dernières : "+dates+")":"")+" → "+added+" ajoutée(s), "+dup+" doublon(s) ignoré(s)"+(enr?", "+enr+" complétée(s) par la montre":"")+(court?", "+court+" trop courte(s)":"")+(err?", "+err+" erreur(s) : "+lastErr:"")+".");
   try{const nm=p=>/coros/i.test(p)?"COROS":/garmin/i.test(p)?"Garmin":/polar/i.test(p)?"Polar":/suunto/i.test(p)?"Suunto":/fitbit/i.test(p)?"Fitbit":/samsung/i.test(p)?"Samsung Health":/google.*fit|fitness/i.test(p)?"Google Fit":p,src=[...new Set(list.map(h=>h.hrSrc).filter(Boolean).join(",").split(",").filter(Boolean).map(nm))].join(", ");const dg=list.slice(-3).map(h=>iso(new Date(h.ts)).slice(5)+" : D+ reçu "+Math.round(h.gain||0)+" m"+(h.gainR>0?" (parcours : "+Math.round(h.gainR)+" m)":"")+", puissance "+(h.pwAvg>0?Math.round(h.pwAvg)+" W":"non fournie")).join(" · ");if(dg)hmsg(($("h-msg")?$("h-msg").textContent:"")+" Reçu de Health Connect — "+dg+"."+(src?" FC lue depuis : "+src+".":""))}catch(e){}
   if(!$("acts").classList.contains("hidden"))renderActs();
-  if(!$("plan").classList.contains("hidden")&&profile)renderPlan();
+  if(!$("plan").classList.contains("hidden")&&profile)renderPlan();else try{renderCoach()}catch(e){}
   backfillDplus();
 };
 $("h-go").onclick=healthSync;
@@ -3539,21 +3598,29 @@ if(window.AndroidHealth){$("health").classList.remove("hidden");setTimeout(healt
   const cards=[];
   /* partage du suivi */
   const box=$("l-sharebox"),sc=mk("Partage du suivi en direct");
-  sc.insertAdjacentHTML("beforeend",'<p class="mute">Le lien est envoyé par SMS tout seul au démarrage d’une séance si « Partager mon suivi » est coché dans « Avant de partir ».</p>');
+  sc.insertAdjacentHTML("beforeend",'<p class="mute">Le lien est envoyé par SMS tout seul au démarrage d’une séance si « Partager mon suivi » est coché avant de démarrer.</p>');
   [...box.children].forEach(el=>{if(el.tagName!=="P"||el.id==="l-shmsg")sc.appendChild(el)});
   const sosd=$("l-sosbox"),sosc=mk("🆘 SOS");
   [...sosd.children].forEach(el=>{if(el.tagName!=="SUMMARY")sosc.appendChild(el)});sosd.remove();
   const pc=mk("Mes caractéristiques");
   pc.insertAdjacentHTML("beforeend",'<p class="mute">Âge, poids, niveau, objectif, jours d’entraînement.</p>');pc.appendChild($("editp"));
   const prof=$("prof"),zc=$("zinfo").closest(".card"),vc=$("vma-card");
-  prof.firstElementChild.remove();[pc,zc,$("fct-card"),vc].forEach(c=>{if(c)prof.appendChild(c)});
+  prof.firstElementChild.remove();const ch=document.createElement("div");ch.id="coach";[ch,pc,zc,vc,$("fct-card")].forEach(c=>{if(c)prof.appendChild(c)});
+  /* Plan : la séance du jour et la semaine d'abord, le reste replié */
+  const fold=(c,open)=>{const h=c&&c.querySelector(":scope>h2");if(!h)return;c.classList.add("foldable");c.classList.toggle("fold",!open);h.setAttribute("role","button");h.tabIndex=0;const f=()=>{c.classList.toggle("fold");h.setAttribute("aria-expanded",String(!c.classList.contains("fold")))};h.setAttribute("aria-expanded",String(!!open));h.addEventListener("click",f);h.addEventListener("keydown",e=>{if(e.target===h&&(e.key==="Enter"||e.key===" ")){e.preventDefault();f()}})};
+  const pl=$("plan");[$("today"),$("week").closest(".card"),$("goal").closest(".card"),$("xcard"),$("wk-next")].forEach(c=>pl.appendChild(c));
+  [$("xcard"),$("wk-next"),vc,$("fct-card"),$("a-year").closest(".card")].forEach(c=>fold(c));
   cards.push(sc);cards.push(sosc);
   /* import et synchronisation */
   [$("a-imp"),$("h-go")].forEach(b=>{const c=b&&b.closest(".card");if(c&&!cards.includes(c))cards.push(c)});
   /* sauvegarde */
   const bk=$("exp").closest(".card");cards.push(bk);
-  $("gear").onclick=()=>{if(liveOn)return;show("help")};
-  let ref=title;cards.forEach(c=>{ref.after(c);ref=c});
+  $("gear").onclick=()=>{if(liveOn)return;placeSet(false);gearLoad();show("help")};
+  title.id="set-slot";title.className="";title.innerHTML='<h2 style="margin:4px 0 12px">Réglages</h2>';
+  const ss=$("sesset");let ref=title;[ss].concat(cards).forEach(c=>{ref.after(c);ref=c;fold(c)});
+  /* toute la notice dans un seul volet */
+  const nt=document.createElement("details");nt.className="card";nt.innerHTML='<summary><b>📖 Notice</b></summary><div id="ntc"></div>';
+  const ds=[...help.querySelectorAll(":scope>details.card")],up=$("upd-st").closest("details");up.open=false;help.appendChild(nt);ds.forEach(d=>{if(d!==up)nt.lastChild.appendChild(d)});help.insertBefore(up,nt);
 })();
 /* Évolutions des versions (liste intégrée à l’appli, évolutions.js) */
 $("evo-open").onclick=()=>{
