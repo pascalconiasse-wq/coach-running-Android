@@ -487,10 +487,11 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
   <div class="card" id="co-card">
     <h2>Montre COROS</h2>
     <p id="co-st"></p>
-    <p class="mute">Pour envoyer vos séances sur la montre. Vous vous connectez sur la page de COROS : votre mot de passe ne passe pas par l’appli. Service gratuit de COROS.</p>
+    <p class="mute">Envoie vos séances sur la montre et récupère son D+ et sa puissance. Vous vous connectez sur la page de COROS : votre mot de passe ne passe pas par l’appli. Service gratuit de COROS.</p>
     <button id="co-in">Connecter mon compte COROS</button>
-    <button id="co-dg" class="hidden">Envoyer le diagnostic</button>
+    <button id="co-sy" class="hidden">Récupérer D+ et puissance</button>
     <button class="alt hidden" id="co-out">Déconnecter</button>
+    <button class="lnk hidden" id="co-dg">Diagnostic en cas de problème</button>
     <p class="mute" id="co-msg" role="status"></p>
   </div>
   <button id="lstart" class="hidden">Démarrer la séance</button>
@@ -523,10 +524,12 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
 <div id="wtd" class="hidden" role="dialog" aria-modal="true" aria-labelledby="wtd-t">
   <div class="cfm-box">
     <h2 id="wtd-t">Séances pour la montre</h2>
-    <p class="mute"><b>Garmin</b> : l’appli prépare un fichier d’entraînement avec les étapes, les durées et les zones de FC. <b>COROS</b> : envoi direct en préparation (roue ⚙, « Montre COROS »).</p>
+    <p class="mute" id="wt-h"></p>
+    <button id="wt-co">Connecter ma montre COROS</button>
     <ul id="wt-list"></ul>
     <p class="mute" id="wt-msg" role="status"></p>
     <button class="alt" id="wt-x">Fermer</button>
+    <button class="lnk" id="wt-g">J’ai une Garmin</button>
   </div>
 </div>
 
@@ -648,8 +651,10 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p><b>Test de FC max guidé</b> (onglet Profil) : avertissement médical à lire et à valider, échauffement de 15 ou 20 min, 3 montées de plus en plus fortes (2 min, 2 min 30, 3 min, la dernière à fond), retour au calme de 10 min. Chaque étape est annoncée. À la fin, l’appli propose la valeur tenue 10 s ; si la FC vient de la montre, synchronisez-la et le résultat s’affiche ensuite.</p>
     <p><b>Zones</b> : dès que la FC max change (proposition, test ou saisie dans le profil), les 5 zones, les consignes du plan, les alertes proposées au départ et les couleurs des courbes sont recalculées. Seule la « FC à ne pas dépasser en endurance », si vous l’avez fixée vous-même, garde votre valeur.</p></details>
   <details class="card"><summary><b>Séances sur la montre</b></summary>
-    <p><b>Garmin</b> : onglet Plan, « ⌚ Séances pour la montre », touchez « Garmin » en face de la séance. L’appli crée un fichier .fit avec les étapes, leur durée et la cible (zone de FC, ou allure pour les fractions rapides sur plat). Enregistrez-le ou envoyez-le-vous, puis sur <b>connect.garmin.com</b> (site, dans un navigateur) : Entraînement › Entraînements › Importer, et « Envoyer vers l’appareil ». Garmin réserve l’envoi direct aux entreprises agréées : l’appli ne peut pas le faire elle-même.</p>
-    <p><b>COROS</b> : roue ⚙, « Montre COROS », « Connecter mon compte COROS ». La connexion se fait sur la page de COROS, votre mot de passe ne passe pas par l’appli, et « Déconnecter » efface l’accès du téléphone. L’envoi direct des séances est en préparation : « Envoyer le diagnostic » fournit le format attendu par COROS.</p></details>
+    <p><b>Garmin</b> : onglet Plan, « ⌚ Séances pour la montre », « J’ai une Garmin », puis « Fichier » en face de la séance. L’appli crée un fichier .fit avec les étapes, leur durée et la cible (zone de FC, ou allure pour les fractions rapides sur plat). Enregistrez-le ou envoyez-le-vous, puis sur <b>connect.garmin.com</b> (site, dans un navigateur) : Entraînement › Entraînements › Importer, et « Envoyer vers l’appareil ». Garmin réserve l’envoi direct aux entreprises agréées : l’appli ne peut pas le faire elle-même.</p>
+    <p><b>COROS</b> : connectez une fois votre compte (roue ⚙, « Montre COROS »), sur la page de COROS ; votre mot de passe ne passe pas par l’appli et « Déconnecter » efface l’accès du téléphone. Ensuite, onglet Plan, « ⌚ Séances pour la montre », « Envoyer » : la séance s’ajoute à votre calendrier COROS avec ses étapes, leur durée et la cible (FC, ou allure pour les fractions rapides). Ouvrez l’appli COROS pour qu’elle passe sur la montre.</p>
+    <p>Si le plan change après l’envoi, touchez « Mettre à jour ». Une séance retirée du plan doit être supprimée dans l’appli COROS (elle ne le permet pas d’ici) : l’appli vous le rappelle. COROS n’accepte pas de durée en mode Trail : vos séances de trail arrivent en « Course à pied », et l’appli leur rend le type Trail au retour.</p>
+    <p><b>D+ et puissance COROS</b> : une fois le compte connecté, l’appli reprend après chaque synchronisation le D+ et la puissance moyenne mesurés par la montre, à la place de ses estimations. Une valeur corrigée à la main n’est jamais remplacée. « Récupérer D+ et puissance » relit les 30 derniers jours.</p></details>
   <details class="card"><summary><b>Séance en direct</b></summary>
     <p><b>Bilan du dimanche</b> : chaque dimanche à 19 h, une notification résume la semaine (séances faites, volume, D+), votre position par rapport à l’objectif (semaines restantes, plus longue sortie récente par rapport à celle visée) et indique si la charge de la semaine suivante est diminuée, augmentée ou inchangée. Le même texte est dans l’onglet Plan (« Semaine prochaine »). Ouvrez l’appli après votre dernière sortie pour qu’il soit à jour.</p>
     <p><b>Suivi en direct</b> : réglez une fois dans la roue ⚙ « Partage du suivi en direct » : votre prénom et les numéros qui recevront le lien (« Ajouter depuis mes contacts » les choisit dans votre répertoire). Avant chaque séance, cochez « Partager mon suivi » sur l’écran « Nouvelle séance » : au démarrage, le lien part tout seul par SMS (vous pouvez aussi le renvoyer à la main depuis la roue). Vos proches touchent le lien, sans rien installer : ils voient la carte avec votre trace, l’allure, le D+ et la FC, mise à jour toutes les 10 s, même écran éteint, et après la séance la trace complète. Le lien est secret et propre à chaque séance. Sous les données, un profil d’altitude se dessine en même temps que la course (point blanc = position actuelle). La première fois, Android demande l’autorisation d’envoyer des SMS ; si elle est refusée, ouvrez Réglages > Applications > Coach Running, autorisez les paramètres restreints, puis Autorisations > SMS.</p>
@@ -2740,7 +2745,7 @@ function doImport(text){
     if(!validList(list))throw new Error("format");
     const key=s=>[s.date,s.sport||"",s.min,s.rpe,s.hr||0].join("|"),seen=new Set(sessions.map(key));
     let n=0;
-    list.forEach(s=>{if(!seen.has(key(s))){const nid=s.id&&!sessions.some(x=>x.id===s.id)?s.id:uid();if(o&&o.traces&&o.traces[s.id])traces[nid]=o.traces[s.id];if(o&&o.maps&&o.maps[s.id])maps[nid]=o.maps[s.id];const ns={id:nid,date:s.date,sport:s.sport||"RUN_ROUTE",min:s.min,rpe:s.rpe,hr:s.hr||0,kcal:s.kcal||0,km:s.km||0,dplus:s.dplus||0,sec:s.sec||0,ts:s.ts||0};["pw","pwe","pwW","pwc","cad","spd","dw","lock","hrPk","hrNo","tst","tstD","dbf"].forEach(k=>{const v=s[k];if(typeof v==="number"||typeof v==="string"||(v&&typeof v==="object"&&(k==="dbf"||k==="lock")))ns[k]=v});sessions.push(ns);seen.add(key(s));n++}});
+    list.forEach(s=>{if(!seen.has(key(s))){const nid=s.id&&!sessions.some(x=>x.id===s.id)?s.id:uid();if(o&&o.traces&&o.traces[s.id])traces[nid]=o.traces[s.id];if(o&&o.maps&&o.maps[s.id])maps[nid]=o.maps[s.id];const ns={id:nid,date:s.date,sport:s.sport||"RUN_ROUTE",min:s.min,rpe:s.rpe,hr:s.hr||0,kcal:s.kcal||0,km:s.km||0,dplus:s.dplus||0,sec:s.sec||0,ts:s.ts||0};["pw","pwe","pwW","pwc","cad","spd","dw","lock","hrPk","hrNo","tst","tstD","dbf","co"].forEach(k=>{const v=s[k];if(typeof v==="number"||typeof v==="string"||(v&&typeof v==="object"&&(k==="dbf"||k==="lock")))ns[k]=v});sessions.push(ns);seen.add(key(s));n++}});
     sessions.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
     if(o&&o.profile&&!profile&&validProfile(o.profile)){profile=o.profile;saveProfile()}
     else if(o&&o.profile&&profile&&!(profile.extra||[]).length&&Array.isArray(o.profile.extra)){const x=o.profile.extra.filter(e=>e&&e.name&&isDate(e.date)&&e.km>0);if(x.length){profile.extra=x;saveProfile()}}
@@ -3127,7 +3132,7 @@ function mergeDup(ex,rec,pts){
   const lk=ex.lock||{};
   /* montre démarrée en retard (ou arrêtée tôt) : on garde la distance la plus longue */
   if(rec.km>0&&!lk.km&&rec.km>(ex.km||0)+0.05){ex.km=rec.km;ch=true}
-  if(rec.dplus>0&&!lk.dplus&&(rec.dplus!==ex.dplus||!ex.dw)){ex.dplus=rec.dplus;ex.dw=1;ch=true}
+  if(rec.dplus>0&&!lk.dplus&&!ex.co&&(rec.dplus!==ex.dplus||!ex.dw)){ex.dplus=rec.dplus;ex.dw=1;ch=true}
   if(rec.pw>0&&(!ex.pw||ex.pwe||ex.pw!==rec.pw)){ex.pw=rec.pw;delete ex.pwe;delete ex.pwW;if(traces[ex.id]&&traces[ex.id].some(p=>p[7]!=null))ex.pwc=1;ch=true}
   if(rec.sec>0&&!lk.sec&&rec.sec!==ex.sec&&Math.abs(rec.sec-(ex.sec||0))<=Math.max(120,rec.sec*0.1)){ex.sec=rec.sec;ex.min=rec.min;ch=true}
   if(rec.hrPk>(ex.hrPk||0)){ex.hrPk=rec.hrPk;delete ex.hrNo;ch=true}
@@ -3258,7 +3263,7 @@ $("a-add").onclick=()=>{
   if(pw>0)rec.pw=pw;
   if(pw>0&&editing&&editing.pwe&&pw===editing.pw)rec.pwe=1;
   if(spd>0)rec.spd=Math.round(spd*10)/10;
-  if(editing)["cad","pwW","pwc","dw","hrPk","hrNo","tst","tstD","dbf"].forEach(k=>{if(editing[k]!==undefined&&!((k==="pwW"&&!rec.pwe)||(k==="pwc"&&pw!==editing.pw)))rec[k]=editing[k]});
+  if(editing)["cad","pwW","pwc","dw","hrPk","hrNo","tst","tstD","dbf","co"].forEach(k=>{if(editing[k]!==undefined&&!((k==="pwW"&&!rec.pwe)||(k==="pwc"&&pw!==editing.pw)))rec[k]=editing[k]});
   if(rec.dbf&&rec.dbf.e!==rpe)rec.dbf=Object.assign({},rec.dbf,{e:rpe});
   if(!editing&&pending.hrPk>0)rec.hrPk=pending.hrPk;
   if(editing&&editing.ts)rec.ts=editing.ts;else if(pending.ts)rec.ts=pending.ts;
@@ -3568,6 +3573,8 @@ window.onHealthData=json=>{
     const sec=Math.round(h.sec||0);if(!(sec>=30)){court++;return}
     const r={sport:h.sport||"OTHER",date:iso(new Date(h.ts)),sec:sec,min:Math.max(1,Math.round(sec/60)),ts:h.ts,hr:h.hrAvg||0,km:(h.m||0)/1000,dplus:Math.round(h.gain>0?h.gain:(h.gainR||0)),pts:h.route&&h.route.length>2?mkTraceH(h):(h.dS&&h.dS.length>2?mkTraceN(h):null)};
     const rec=recFromImport(r);rec.id=uid();
+    /* séance de trail envoyée à la montre en « course à pied » : on garde le bon type */
+    if(rec.sport==="RUN_ROUTE"&&coSent[rec.date]&&coSent[rec.date].trail)rec.sport="RUN_TRAIL";
     if(rec.dplus>0)rec.dw=1;if(h.pwAvg>0)rec.pw=Math.round(h.pwAvg);
     if(h.hrF&&h.hrF.length>2){const k=sustHr(h.hrF);if(k)rec.hrPk=k}
     const dd=isDup(rec,null);
@@ -3582,6 +3589,7 @@ window.onHealthData=json=>{
   if(!$("acts").classList.contains("hidden"))renderActs();
   if(!$("plan").classList.contains("hidden")&&profile)renderPlan();else try{renderCoach()}catch(e){}
   backfillDplus();
+  setTimeout(()=>coFill(),1500);
 };
 $("h-go").onclick=healthSync;
 
@@ -3626,7 +3634,7 @@ function wkSteps(x){
     if(k!=="work")return o;
     const q=/^(Côte|Montée)/.test(n)?3:/^(Terrain|Allure facile|Footing)/.test(n)?1:/^Seuil/.test(n)?3:null;
     if(/^Rapide/.test(n)&&pc)o.pace=[Math.round(pc[I]*1.04),Math.round(pc[I]*.96)];
-    else if(q!=null)o.hr=[z[q].lo,z[q].hi];
+    else if(q!=null)o.hr=[z[q===3&&s<=180?2:q].lo,z[q].hi]; /* effort court : la FC met du temps à monter */
     return o;
   });
 }
@@ -3665,22 +3673,119 @@ async function shareBytes(name,mime,a,title){
   try{if(window.AndroidBle&&AndroidBle.shareB64)return AndroidBle.shareB64(name,mime,btoa(b),title)}catch(e){}
   const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([a],{type:mime}));l.download=name;l.click();return true;
 }
+/* Réponse COROS : texte simple ou chaîne JSON */
+function coTxt(o){
+  if(!o.res)return "";
+  let t=(o.res.content||[]).map(c=>c.text||"").join("\n")||JSON.stringify(o.res);
+  try{if(/^\s*"/.test(t)){const j=JSON.parse(t);if(typeof j==="string")t=j}}catch(e){}
+  return t;
+}
+/* Séance → format COROS. En trail COROS n'accepte pas les durées : la séance est envoyée en « course à pied ». */
+function coCourse(w){
+  const st=wkSteps(w.x),z=hrZones().z,TY={warm:1,work:2,rec:3,cool:4};
+  const sec=s=>{
+    const o={sectionType:TY[s.k],targetType:2,targetValue:s.s};
+    const hr=s.hr||(s.k==="warm"||s.k==="cool"?[60,z[1].hi]:null);
+    if(hr){o.intensityType=1;o.intensityValueStart=hr[0];o.intensityValueEnd=hr[1]}
+    else if(s.pace){o.intensityType=2;o.intensityValueStart=s.pace[0];o.intensityValueEnd=s.pace[1]}
+    return o;
+  };
+  const S=st.map(sec),K=S.map(x=>JSON.stringify(x)),out=[];
+  for(let i=0;i<S.length;){
+    let n=0;
+    if(i+1<S.length&&S[i].sectionType===2&&S[i+1].sectionType===3)while(n<20&&K[i+2*n]===K[i]&&K[i+2*n+1]===K[i+1])n++;
+    if(n>=2){out.push({intervalGroup:true,repeats:n,sets:[S[i],S[i+1]]});i+=2*n}else out.push(S[i++]);
+  }
+  const d=w.x.d.replace(/\s+/g," ").trim();
+  return {sportType:1,courseName:"Coach Running · "+NAMES[w.x.t],courseDescription:(d.charAt(0).toUpperCase()+d.slice(1)).slice(0,900),sections:out};
+}
+/* Séances déjà envoyées : {date:{id, h (contenu), n (nom), trail}} */
+let coSent={};try{coSent=JSON.parse(localStorage.getItem("coach_cosent"))||{}}catch(e){}
+const coKeep=()=>{const m=iso(new Date(Date.now()-40*DAY));Object.keys(coSent).forEach(k=>{if(k<m)delete coSent[k]});try{localStorage.setItem("coach_cosent",JSON.stringify(coSent))}catch(e){}};
+const coOn=()=>{try{return !!CO()&&CO().status()==="on"}catch(e){return false}};
+const coHash=c=>JSON.stringify([c.courseName,c.sections]);
+async function coSend(w){
+  const c=coCourse(w),d=w.date.replace(/-/g,""),h=coHash(c),old=coSent[w.date],trail=w.kind==="trail"||!!w.x.hill;
+  /* ce qui est déjà au calendrier ce jour-là : évite un doublon, même après une coupure réseau */
+  const q=await corosAsk("queryTrainingSchedule",{startDate:d,endDate:d});
+  if(!q.ok)throw new Error(q.err||coTxt(q).slice(0,200));
+  const t=coTxt(q),i=t.indexOf("Coach Running · "),seen=i>=0;
+  /* identifiant de NOTRE séance : celui noté à l'envoi, ou le seul présent ce jour-là ; dans le doute on ne modifie rien */
+  const ids=[...new Set([...t.matchAll(/idInPlan\W+(\d+)/gi)].map(m=>m[1]))];
+  const id=!seen?"":old&&old.id&&ids.includes(old.id)?old.id:ids.length===1?ids[0]:"";
+  if(seen&&old&&old.h===h)return "déjà";
+  if(seen&&!id)throw new Error("une séance Coach Running est déjà prévue ce jour-là : supprimez-la dans l’appli COROS, puis renvoyez");
+  const r=id?await corosAsk("updateScheduledWorkout",{date:d,idInPlan:id,course:c}):await corosAsk("createScheduledWorkout",{date:d,course:c});
+  if(!r.ok)throw new Error(r.err||coTxt(r).slice(0,250));
+  const n=(/idInPlan\W+(\d+)/i.exec(coTxt(r))||[])[1];
+  coSent[w.date]={id:n||id||"",h:h,trail:trail?1:0};coKeep();return id?"maj":"ok";
+}
+/* D+ et puissance mesurés par la montre (Health Connect ne les transmet pas) */
+let coBusy=false,coLast=0;
+async function coFill(force){
+  if(!coOn()||coBusy||(!force&&Date.now()-coLast<3*60000))return 0;
+  const lim=iso(new Date(Date.now()-30*DAY)),need=sessions.filter(x=>!x.co&&x.date>=lim&&x.date<=today()&&PWSPORTS.includes(x.sport||"RUN_ROUTE"));
+  if(!need.length)return 0;
+  coBusy=true;coLast=Date.now();let done=0;
+  try{
+    const from=need.reduce((m,x)=>x.date<m?x.date:m,today());
+    const R=await corosAsk("querySportRecords",{startDate:from.replace(/-/g,""),endDate:today().replace(/-/g,""),limit:60});
+    if(!R.ok)return 0;
+    const L=coTxt(R).split(/\n(?=\s*\d+\.\s)/).map(b=>{
+      const id=/labelId\W+(\d{6,})/i.exec(b),sp=/sportType\W+(\d+)/i.exec(b),ts=/startTimestamp\W+(\d{10,13})/i.exec(b),dt=/(\d{4})-(\d\d)-(\d\d)/.exec(b.replace(/^.*Sport Records.*$/m,"")),km=/Distance\W+([\d.,]+)\s*km/i.exec(b);
+      return id&&sp?{id:id[1],sp:+sp[1],ts:ts?+ts[1]*(ts[1].length<13?1000:1):0,d:dt?dt[0]:"",km:km?parseFloat(km[1].replace(",",".")):0}:null;
+    }).filter(Boolean);
+    let n=0;
+    for(const s of need.sort((a,b)=>a.date<b.date?1:-1)){
+      const fam=v=>v>=200&&v<300?"b":v>=100&&v<107||v===900?"r":"x",f=["CYCLING","MTB","GRAVEL"].includes(s.sport)?"b":"r";
+      const m=L.filter(a=>fam(a.sp)===f&&(a.ts&&s.ts?Math.abs(a.ts-s.ts)<20*60000:a.d===s.date&&(!s.km||!a.km||Math.abs(a.km-s.km)<=Math.max(.5,s.km*.15))));
+      if(m.length!==1)continue;
+      if(++n>8)break;
+      const r=await corosAsk("queryActivitySummary",{labelId:m[0].id,sportType:m[0].sp});if(!r.ok)continue;
+      const x=sessions.find(q=>q.id===s.id);if(!x)continue;
+      const t=coTxt(r),g=/Elevation Gain[^:\n]*:\s*([\d., ]+?)\s*m\b/i.exec(t),p=/Average Power\s*:\s*(\d+)\s*W/i.exec(t),k=/^Distance\s*:\s*([\d.,]+)\s*km/im.exec(t);
+      const num=v=>parseFloat(v.replace(/[ ,](?=\d{3}\b)/g,"").replace(",",".")),dp=g?Math.round(num(g[1])):NaN,wk=k?num(k[1]):0;
+      /* montre démarrée en retard : on ne remplace pas le D+ d'une sortie plus longue par un D+ partiel */
+      if(dp>=0&&!(x.lock&&x.lock.dplus)&&!(wk&&x.km&&wk<x.km*.93&&dp<(x.dplus||0))){x.dplus=dp;x.dw=1}
+      if(p&&+p[1]>0&&(!x.pw||x.pwe)){x.pw=+p[1];delete x.pwe;delete x.pwW;if(traces[x.id]&&traces[x.id].some(q=>q[7]!=null))x.pwc=1}
+      x.co=1;done++;
+    }
+    if(done){persist();persistT();_adKey="";_arKey="";if(!$("acts").classList.contains("hidden"))renderActs();if(!$("stats").classList.contains("hidden"))renderStats();if(!$("plan").classList.contains("hidden"))renderPlan()}
+  }catch(e){}finally{coBusy=false}
+  return done;
+}
+let wtG=false;
 function wtOpen(){
-  const box=$("wt-list"),L=wkList();box.innerHTML="";$("wt-msg").textContent="";
+  const box=$("wt-list"),L=wkList(),on=coOn();box.innerHTML="";$("wt-msg").textContent="";
+  const btn=(li,n,f,alt)=>{const b=document.createElement("button");b.type="button";if(alt)b.className="alt";b.style.cssText="width:auto;margin:0;padding:8px 12px;font-size:14px";b.textContent=n;b.onclick=()=>f(b);li.appendChild(b);return b};
   L.forEach(w=>{
-    const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("button");
-    a.textContent=fmtDate(w.date).slice(0,5)+" · "+NAMES[w.x.t]+(w.x.m?" · "+w.x.m+" min":"");a.style.flex="1";
-    b.type="button";b.className="alt";b.style.cssText="width:auto;margin:0;padding:8px 12px;font-size:14px";b.textContent="Garmin";
-    b.onclick=async()=>{
+    const li=document.createElement("li"),a=document.createElement("span"),sent=coSent[w.date],c=on&&!wtG?coCourse(w):null;li.style.gap="8px";
+    a.textContent=(w.date===today()?"Aujourd’hui":DN[(new Date(w.date+"T12:00:00").getDay()+6)%7+1])+" "+fmtDate(w.date).slice(0,5)+" · "+NAMES[w.x.t]+(w.x.m?" · "+w.x.m+" min":"");a.style.flex="1";li.append(a);
+    if(c){
+      if(sent&&sent.h===coHash(c)){const k=document.createElement("span");k.className="mute";k.textContent="✅ envoyée";li.append(k)}
+      else btn(li,sent?"Mettre à jour":"Envoyer",async b=>{
+        b.disabled=true;b.textContent="Envoi…";let m;
+        try{const r=await coSend(w);m=r==="déjà"?"Cette séance est déjà sur votre calendrier COROS.":"✅ Séance "+(r==="maj"?"mise à jour":"envoyée")+". Ouvrez l’appli COROS pour qu’elle se synchronise avec la montre."}
+        catch(e){m="Envoi impossible : "+e.message+"."}
+        wtOpen();$("wt-msg").textContent=m;
+      });
+    }else btn(li,"Fichier",async()=>{
       const n=NAMES[w.x.t]+" "+fmtDate(w.date).slice(0,5),f=fitWorkout(n,wkSteps(w.x),w.kind==="trail"||!!w.x.hill);
       const ok=await shareBytes("Coach-Running_"+w.date+".fit","application/octet-stream",f,"Séance pour Garmin");
       $("wt-msg").textContent=ok?"Enregistrez ou envoyez-vous le fichier, puis importez-le sur connect.garmin.com (Entraînement › Entraînements › Importer) et choisissez « Envoyer vers l’appareil ».":"Partage impossible.";
-    };
-    li.append(a,b);box.appendChild(li);
+    },1);
+    box.appendChild(li);
   });
-  if(!L.length)box.innerHTML='<li class="mute">Aucune séance de course à venir.</li>';
+  /* séance envoyée puis retirée du plan (repos, déplacement) : COROS ne permet pas de la supprimer d'ici */
+  if(on&&!wtG)Object.keys(coSent).sort().filter(d=>d>=today()&&!L.some(w=>w.date===d)&&!sessions.some(x=>x.date===d)).forEach(d=>{const li=document.createElement("li");li.className="warn";li.textContent="⚠ "+fmtDate(d).slice(0,5)+" : séance envoyée qui n’est plus au plan. Supprimez-la dans l’appli COROS.";box.appendChild(li)});
+  if(!L.length&&!box.children.length)box.innerHTML='<li class="mute">Aucune séance de course à venir.</li>';
+  $("wt-h").textContent=wtG||!CO()?"Fichier d’entraînement pour Garmin.":on?"Elles s’ajoutent à votre calendrier COROS.":"";
+  $("wt-co").classList.toggle("hidden",on||wtG||!CO());box.classList.toggle("hidden",!on&&!wtG&&!!CO());
+  $("wt-g").classList.toggle("hidden",!CO());$("wt-g").textContent=wtG?"J’ai une COROS":"J’ai une Garmin";
   $("wtd").classList.remove("hidden");
 }
+$("wt-g").onclick=()=>{wtG=!wtG;wtOpen()};
+$("wt-co").onclick=()=>{$("wtd").classList.add("hidden");$("gear").onclick();$("co-card").classList.remove("fold");$("co-card").scrollIntoView({block:"start"})};
 $("wt-open").onclick=wtOpen;$("wt-x").onclick=()=>$("wtd").classList.add("hidden");
 /* COROS */
 const CO=()=>window.AndroidCoros;let coN=0;const coW={};
@@ -3688,18 +3793,18 @@ function corosAsk(tool,args){return new Promise(r=>{const id="c"+(++coN);coW[id]
 window.onCoros=j=>{
   let o;try{o=JSON.parse(j)}catch(e){return}
   if(o.kind==="wait"){$("co-msg").textContent="Connectez-vous sur la page COROS qui s’est ouverte, acceptez, puis revenez ici.";return}
-  if(o.kind==="login"){coUI();$("co-msg").textContent=o.ok?"✅ Compte COROS connecté. Touchez « Envoyer le diagnostic ».":"Connexion impossible : "+o.err+".";return}
+  if(o.kind==="login"){coUI();$("co-msg").textContent=o.ok?"✅ Compte COROS connecté. Envoyez vos séances depuis Plan, « ⌚ Séances pour la montre ».":"Connexion impossible : "+o.err+".";return}
   const f=coW[o.id];if(f){delete coW[o.id];f(o)}
 };
 function coUI(){
   const n=CO();let on=false;try{on=!!n&&n.status()==="on"}catch(e){}
-  $("co-in").classList.toggle("hidden",!n||on);$("co-dg").classList.toggle("hidden",!on);$("co-out").classList.toggle("hidden",!on);
+  $("co-in").classList.toggle("hidden",!n||on);$("co-dg").classList.toggle("hidden",!on);$("co-out").classList.toggle("hidden",!on);$("co-sy").classList.toggle("hidden",!on);
   $("co-st").textContent=!n?"Disponible seulement dans l’appli Android.":on?"Connecté.":"Non connecté.";
 }
 $("co-in").onclick=()=>{$("co-msg").textContent="Ouverture de la page COROS…";try{CO().login()}catch(e){$("co-msg").textContent="Connexion impossible."}};
+$("co-sy").onclick=async()=>{const b=$("co-sy"),m=$("co-msg");b.disabled=true;m.textContent="Lecture de vos sorties…";sessions.forEach(x=>{if(x.date>=iso(new Date(Date.now()-30*DAY)))delete x.co});const n=await coFill(true);b.disabled=false;m.textContent=n?"D+ et puissance de la montre repris sur "+n+" sortie(s).":"Aucune sortie des 30 derniers jours à compléter."};
 $("co-out").onclick=()=>{if(!confirm("Déconnecter le compte COROS ?"))return;CO().logout();coUI();$("co-msg").textContent="Compte déconnecté."};
 /* Diagnostic : format des séances et du D+ côté COROS, sans lieu ni trace GPS */
-const coTxt=o=>o.ok||o.res?((o.res&&o.res.content)||[]).map(c=>c.text||"").join("\n")||JSON.stringify(o.res):"ERREUR "+o.err;
 const coClean=t=>t.replace(/^.*\b(location|lieu|city|latitude|longitude|address)\b.*$/gim,"[masqué]").slice(0,5000);
 $("co-dg").onclick=async()=>{
   const m=$("co-msg"),b=$("co-dg");b.disabled=true;m.textContent="Lecture du format COROS…";
@@ -3708,7 +3813,7 @@ $("co-dg").onclick=async()=>{
     const keep=/^(createScheduledWorkout|createSingleWorkout|updateScheduledWorkout|queryTrainingSchedule|queryScheduledWorkoutDetails|querySportRecords|queryActivitySummary|queryActivityLapData)$/;
     let out="Diagnostic COROS · Coach Running "+(window.BUILD||"")+"\nOutils : "+T.tools.map(t=>t.name).join(", ")+"\n\n"+JSON.stringify(T.tools.filter(t=>keep.test(t.name)),null,1);
     const d=n=>iso(new Date(Date.now()-n*DAY)).replace(/-/g,"");
-    const R=await corosAsk("querySportRecords",{startDate:d(14),endDate:d(0),limit:5}),r=coTxt(R);out+="\n\n=== querySportRecords\n"+coClean(r);
+    const R=await corosAsk("querySportRecords",{startDate:d(14),endDate:d(0),limit:5}),r=coTxt(R);out+="\n\n=== querySportRecords\n"+coClean(r||R.err||"");
     const id=/labelId\W+(\d{6,})/i.exec(r),sp=/sportType\W+(\d+)/i.exec(r)||/\((\d{2,5})\)/.exec(r);
     if(id&&sp){const a={labelId:id[1],sportType:+sp[1]};out+="\n\n=== queryActivitySummary\n"+coClean(coTxt(await corosAsk("queryActivitySummary",a)));out+="\n\n=== queryActivityLapData\n"+coClean(coTxt(await corosAsk("queryActivityLapData",a)))}
     await shareBytes("coros-diagnostic.txt","text/plain",new TextEncoder().encode(out),"Envoyer le diagnostic à Claude");

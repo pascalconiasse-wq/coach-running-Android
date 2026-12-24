@@ -34,7 +34,8 @@
    "Correction : la FC de la montre est lue en entier (elle pouvait être coupée sur les longues sorties), et la restauration d’une sauvegarde conserve la puissance, la cadence et les valeurs corrigées à la main.",
    "Autres objectifs : « Retirer » demande une confirmation, et la restauration d’une sauvegarde remet les objectifs secondaires si la liste est vide.",
    "Séances pour la montre Garmin : onglet Plan, « ⌚ Séances pour la montre » crée un fichier .fit (étapes, durées, zones de FC ou allure) à importer sur connect.garmin.com.",
-   "Montre COROS : connexion au compte COROS depuis la roue ⚙, sur la page de COROS ; première étape avant l’envoi direct des séances."
+   "Montre COROS : après connexion au compte (roue ⚙), « ⌚ Séances pour la montre » envoie la séance avec ses étapes et ses cibles sur le calendrier COROS, et la met à jour si le plan change.",
+   "D+ et puissance de la montre COROS repris directement du compte COROS, à la place des estimations."
   ]
  },
  {
