@@ -35,7 +35,8 @@
    "Autres objectifs : « Retirer » demande une confirmation, et la restauration d’une sauvegarde remet les objectifs secondaires si la liste est vide.",
    "Séances pour la montre Garmin : onglet Plan, « ⌚ Séances pour la montre » crée un fichier .fit (étapes, durées, zones de FC ou allure) à importer sur connect.garmin.com.",
    "Montre COROS : après connexion au compte (roue ⚙), « ⌚ Séances pour la montre » envoie la séance, avec ses étapes et ses cibles, dans la bibliothèque COROS. Un essai de 10 minutes vérifie d’abord que la montre l’accepte.",
-   "D+ et puissance de la montre COROS repris directement du compte COROS, à la place des estimations."
+   "D+ et puissance de la montre COROS repris directement du compte COROS, à la place des estimations.",
+   "Détail d’une activité : repère vertical à déplacer au doigt, commun à toutes les courbes et à la carte, avec distance, temps, pente, altitude, FC et zone, allure, cadence et puissance au même endroit. Toutes les courbes sont maintenant alignées sur la même distance."
   ]
  },
  {

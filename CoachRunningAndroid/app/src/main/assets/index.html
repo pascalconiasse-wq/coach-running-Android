@@ -150,6 +150,11 @@ h3.dt{font:700 17px "Barlow Semi Condensed",system-ui,sans-serif;margin:16px 0 4
 #cfm.hidden{display:none}
 #wtd{position:fixed;inset:0;z-index:5000;background:rgba(10,15,30,.72);display:grid;place-items:center;padding:16px}#wtd.hidden{display:none}
 #dbg{position:fixed;inset:0;z-index:5000;background:rgba(10,15,30,.72);display:grid;place-items:center;padding:16px}#dbg.hidden{display:none}#fct-start:disabled{opacity:.4}
+.cwrap{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:ew-resize}
+.cwrap i{position:absolute;pointer-events:none;display:none}.cwrap.on i{display:block}
+.cwrap .cl{width:2px;margin-left:-1px;background:var(--ink,#14203A);opacity:.75}.cwrap .cd{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(20,32,58,.5)}
+#d-read{position:sticky;top:0;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(20,32,58,.12);padding:8px 10px;margin:12px 0;display:flex;align-items:center;gap:8px}
+#d-read{flex-wrap:wrap}#d-read button{width:44px;min-width:44px;margin:0;padding:6px 0}#d-read .dh{flex:1;text-align:center;font-weight:700}#d-vals{flex-basis:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;text-align:center;font-size:12px;line-height:1.25;color:var(--mute)}#d-vals b{display:block;font-size:15px;color:var(--ink);white-space:nowrap}#d-vals:empty{display:none}
 .card.foldable>h2{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0}.card.foldable>h2::after{content:"▾";color:var(--mute);font-size:18px}.card.foldable.fold>h2::after{content:"▸"}
 .card.foldable:not(.fold)>h2{margin-bottom:12px}.card.fold>*:not(h2){display:none!important}.card.fold{padding:16px 20px}
 section>.card{margin-bottom:14px}#live #sesset .og,#help #sesset .ol{display:none}#live #sesset{border:0;box-shadow:none;padding:0;margin-top:14px}
@@ -691,6 +696,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p><b>Pente en couleur</b> : sur la carte, le parcours GPX chargé et le tracé déjà parcouru sont colorés par tronçon de ≈100 m selon la pente (bleu : descente, vert : plat, jaune/orange/rouge : montée, violet : &gt; 12 %). Visible aussi dans le détail d’une sortie de l’Historique.</p>
     <p>« Synchroniser maintenant » (roue ⚙, rubrique synchronisation) lit Health Connect (30 jours) : synchronisez d’abord la montre vers COROS, qui doit écrire dans Health Connect. Une sortie déjà enregistrée par le téléphone est fusionnée avec celle de la montre : on garde les données en plus (FC, dénivelé, calories ; la trace GPS de la montre si elle en a une, sinon celle du téléphone enrichie de la FC et de l’altitude) et le doublon disparaît. Un doublon est reconnu quand les départs sont à moins de 15 min et les durées proches. Import de fichiers FIT, GPX, TCX possible depuis la roue ⚙. Garmin : uniquement via Health Connect ou export de fichier.</p></details>
   <details class="card"><summary><b>Courbes et détail</b></summary>
+    <p><b>Repère sur les courbes</b> : dans « Détail d’une activité », glissez le doigt de gauche à droite sur une courbe. Le même trait vertical se déplace sur toutes les courbes et un point le suit sur la carte. Le bandeau, qui reste en haut de l’écran, donne au même endroit : distance, temps, pente, altitude, FC et sa zone, allure ou vitesse, cadence et puissance. ◀ et ▶ avancent point par point. La pente est calculée sur environ 120 m. La FC réagit avec du retard : dans une côte, elle monte encore 30 s à 1 min après le début de l’effort.</p>
     <p><b>Partager une trace</b> : dans le détail d’une sortie, « 📤 Partager la trace (GPX) » ouvre la fenêtre de partage Android (messagerie, mail, Drive…) pour envoyer le fichier GPX à quelqu’un. Il faut que la sortie ait une trace GPS.</p>
     <p>Pour chaque activité : plan IGN ou photos aériennes au choix (ou image enregistrée pendant la séance), courbes d’allure, FC et altitude. Le dénivelé est corrigé avec l’altimétrie IGN quand elle répond.</p>
     <p><b>Puissance</b> : onglet « Puissance » des courbes (en haut de la page) : puissance moyenne de chaque sortie, course/marche ou vélo. Elle est mesurée quand la montre ou un capteur la fournit, sinon estimée (~) d’après l’allure, la pente et votre poids (profil). Le détail d’une activité donne la courbe, la moyenne, le maximum et les W/kg. À la synchronisation, la puissance et le D+ de la montre sont repris en priorité (Android demande une fois l’autorisation « Puissance » de Health Connect) ; l’estimation et la correction IGN ne servent que s’ils manquent. Si Health Connect ne donne pas le D+, il est calculé sur l’altitude du parcours de la montre ; l’import d’un fichier .fit exporté de l’appli COROS (bouton d’import de l’Historique) reprend le D+ et la puissance moyenne enregistrés par la montre. Si votre montre n’écrit pas la puissance dans Health Connect, l’appli garde l’estimation.</p></details>
@@ -722,11 +728,12 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
       <img id="d-snap" class="hidden" alt="Carte enregistrée pendant la séance"><div id="map"></div><p class="mute" id="d-mapmsg"></p><div class="mute" id="d-sleg" style="font-size:12px;margin:-4px 0 8px"></div>
       <div id="d-sum" class="dsum"></div>
       <button type="button" class="alt" id="d-gpx">📤 Partager la trace (GPX)</button><p class="mute" id="d-gmsg" role="status"></p>
-      <h3 class="dt" id="d-pace-t">Allure</h3><canvas id="c-pace"></canvas>
-      <h3 class="dt">Altitude (m)</h3><canvas id="c-alt"></canvas>
-      <h3 class="dt">Fréquence cardiaque (bpm)</h3><canvas id="c-hr"></canvas><div class="mute hidden" id="d-zleg" style="font-size:12px;line-height:1.8"></div>
-      <h3 class="dt">Cadence</h3><canvas id="c-cad"></canvas>
-      <h3 class="dt">Puissance (W)</h3><canvas id="c-pw"></canvas>
+      <div id="d-read"><button type="button" class="alt hidden" id="d-prev" aria-label="Point précédent">◀</button><div class="dh" id="d-pos"></div><button type="button" class="alt hidden" id="d-next" aria-label="Point suivant">▶</button><div id="d-vals" role="status"></div></div>
+      <h3 class="dt" id="d-pace-t">Allure</h3><div class="cwrap"><canvas id="c-pace"></canvas><i class="cl"></i><i class="cd"></i></div>
+      <h3 class="dt">Altitude (m)</h3><div class="cwrap"><canvas id="c-alt"></canvas><i class="cl"></i><i class="cd"></i></div>
+      <h3 class="dt">Fréquence cardiaque (bpm)</h3><div class="cwrap"><canvas id="c-hr"></canvas><i class="cl"></i><i class="cd"></i></div><div class="mute hidden" id="d-zleg" style="font-size:12px;line-height:1.8"></div>
+      <h3 class="dt">Cadence</h3><div class="cwrap"><canvas id="c-cad"></canvas><i class="cl"></i><i class="cd"></i></div>
+      <h3 class="dt">Puissance (W)</h3><div class="cwrap"><canvas id="c-pw"></canvas><i class="cl"></i><i class="cd"></i></div>
     </div>
   </div>
   <div class="card">
@@ -2569,16 +2576,18 @@ function drawLine(pts,color,o){
   if(hi-lo<1e-9)hi=lo+1;
   if(o.min===undefined){const pad=(hi-lo)*0.15;lo-=pad;hi+=pad}
   const Y=v=>{const t=(v-lo)/(hi-lo);return T+h-(o.invert?1-t:t)*h};
-  if(o.zones)o.zones.forEach(z=>{const a=Y(Math.max(z.from,lo)),b=Y(Math.min(z.to,hi));g.fillStyle=z.color;g.fillRect(L,Math.min(a,b),w,Math.abs(a-b))});
+  if(o.zones)o.zones.forEach(z=>{if(z.to<=lo||z.from>=hi)return;const a=Y(Math.max(z.from,lo)),b=Y(Math.min(z.to,hi));g.fillStyle=z.color;g.fillRect(L,Math.min(a,b),w,Math.abs(a-b))});
   g.font="12px Barlow,system-ui,sans-serif";g.fillStyle=C.mute;g.strokeStyle=C.line;g.lineWidth=1;g.textAlign="right";
   for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);g.beginPath();g.moveTo(L,y);g.lineTo(L+w,y);g.stroke();g.fillText(fmt(v),L-6,y+4)}
-  const X=i=>pts.length>1?L+w*i/(pts.length-1):L+w/2;
+  const X=i=>o.ticks?L+w*pts[i].f:pts.length>1?L+w*i/(pts.length-1):L+w/2;
+  if(o.canvas)$(o.canvas)._g={L:L,w:w,T:T,h:h,Y:Y,color:color};
   const many=pts.length>40;g.strokeStyle=color;g.lineWidth=many?1:1.5;g.lineJoin="round";g.beginPath();
   pts.forEach((p,i)=>{i?g.lineTo(X(i),Y(p.v)):g.moveTo(X(i),Y(p.v))});g.stroke();
   if(!many){g.fillStyle=color;pts.forEach((p,i)=>{g.beginPath();g.arc(X(i),Y(p.v),3,0,Math.PI*2);g.fill()})}
   g.fillStyle=C.mute;g.textAlign="center";
   const step=w/Math.max(1,pts.length-1)>=40?1:Math.ceil(pts.length/6);
-  pts.forEach((p,i)=>{if(i%step===0||(i===pts.length-1&&(pts.length-1)%step>=step/2))g.fillText(p.x,X(i),C.h-8)});
+  if(o.ticks)o.ticks.forEach((t,i)=>{g.textAlign=i===o.ticks.length-1?"right":"center";g.fillText(t,L+w*i/(o.ticks.length-1)+(i===o.ticks.length-1?R-2:0),C.h-8)});
+  else pts.forEach((p,i)=>{if(i%step===0||(i===pts.length-1&&(pts.length-1)%step>=step/2))g.fillText(p.x,X(i),C.h-8)});
   const wr=!o.canvas&&$("chartwrap");if(wr&&wr.scrollWidth>wr.clientWidth)wr.scrollLeft=wr.scrollWidth;
 }
 function drawDonut(parts,center){
@@ -3444,11 +3453,13 @@ function renderDetail(){
   const run=isPace(s),n=pts.length;
   $("d-info").textContent=[fmtDate(s.date),durText(s),s.km?dec(s.km)+" km":"",s.dplus?"+"+s.dplus+" m":"",s.hr?s.hr+" bpm":""].filter(Boolean).join(" · ");
   if(estNeeded(s)){applyEstPower(detailId)}else if(curveNeeded(s)){applyEstPower(detailId,false,true)}
-  const X=pts.map(p=>(p[1]/1000).toFixed(1));
+  /* axe commun à toutes les courbes : distance, ou temps s'il n'y a pas de distance */
+  const byD=pts[n-1][1]-pts[0][1]>50,ax=pts.map(p=>p[byD?1:0]-pts[0][byD?1:0]),mxA=Math.max(ax[n-1],1);let hiA=0;const fr=ax.map(v=>hiA=Math.max(hiA,Math.min(1,v/mxA)));
+  const ticks=[0,1,2,3,4,5].map(k=>byD?dec(Math.round(mxA*k/5/100)/10):Math.round(mxA*k/5/60)+"′"),V={};
   const line=(id,vals,color,o)=>{
-    const a=vals.map((v,i)=>({x:X[i],v:v})).filter(p=>p.v!=null&&isFinite(p.v)),c=$(id),ok=a.length>=2;
-    c.classList.toggle("hidden",!ok);c.previousElementSibling.classList.toggle("hidden",!ok);
-    if(ok)drawLine(a,color,Object.assign({canvas:id},o));
+    const a=vals.map((v,i)=>({f:fr[i],v:v})).filter(p=>p.v!=null&&isFinite(p.v)),c=$(id),ok=a.length>=2,w=c.parentNode;
+    w.classList.toggle("hidden",!ok);w.previousElementSibling.classList.toggle("hidden",!ok);w.classList.remove("on");
+    if(ok){V[id]=vals;drawLine(a,color,Object.assign({canvas:id,ticks:ticks},o))}
   };
   const ms=speedSeries(pts,run);
   const speed=ms.map(v=>v==null?null:run?1000/v*1:v*3.6);
@@ -3462,7 +3473,59 @@ function renderDetail(){
   line("c-pw",pts.map(p=>p[7]==null?null:p[7]),"#F59E0B",{fmt:v=>String(Math.round(v))});
   detailSummary(s,pts,run);
   drawMap(pts);
+  curInit({pts:pts,fr:fr,V:V,run:run,est:!!(s.pwe||s.pwc)});
 }
+/* Repère vertical commun à toutes les courbes du détail */
+let CUR=null,curDot=null;
+function curInit(o){
+  CUR=o;CUR.i=-1;if(curDot&&carte){carte.removeLayer(curDot)}curDot=null;
+  $("d-prev").classList.add("hidden");$("d-next").classList.add("hidden");
+  $("d-read").classList.toggle("hidden",!Object.keys(o.V).length);
+  $("d-vals").innerHTML="";const h=$("d-pos");h.textContent="👆 Glissez le doigt sur une courbe pour lire les valeurs";h.style.cssText="font-weight:500;font-size:14px";
+}
+/* valeur au point i, ou la plus proche si la mesure manque à cet endroit */
+function curVal(id,i){const v=CUR.V[id];if(!v)return null;for(let k=0;k<=3;k++)for(const j of[i-k,i+k])if(v[j]!=null&&isFinite(v[j]))return v[j];return null}
+/* pente autour du point : environ 60 m avant et après */
+function curSlope(i){
+  const P=CUR.pts;let a=i,b=i;while(a>0&&P[i][1]-P[a][1]<60)a--;while(b<P.length-1&&P[b][1]-P[i][1]<60)b++;
+  while(a<i&&P[a][2]==null)a++;while(b>i&&P[b][2]==null)b--;
+  const d=P[b][1]-P[a][1];return d>=40&&P[a][2]!=null&&P[b][2]!=null?Math.max(-60,Math.min(60,(P[b][2]-P[a][2])/d*100)):null;
+}
+function curSet(i){
+  if(!CUR)return;i=Math.max(0,Math.min(CUR.pts.length-1,i));CUR.i=i;
+  const p=CUR.pts[i],f=CUR.fr[i],q=t=>{t=Math.round(t);const h=Math.floor(t/3600);return (h?h+":":"")+pad2(Math.floor(t/60)%60)+":"+pad2(t%60)};
+  Object.keys(CUR.V).forEach(id=>{
+    const c=$(id),g=c._g,w=c.parentNode,l=w.querySelector(".cl"),d=w.querySelector(".cd"),v=curVal(id,i),x=g.L+g.w*f;
+    w.classList.add("on");l.style.left=x+"px";l.style.top=g.T+"px";l.style.height=g.h+"px";
+    d.style.display=v==null?"none":"";if(v!=null){d.style.left=x+"px";d.style.top=g.Y(v)+"px";d.style.background=g.color}
+  });
+  const sl=curSlope(i),al=curVal("c-alt",i),hr=curVal("c-hr",i),pa=curVal("c-pace",i),ca=curVal("c-cad",i),pw=curVal("c-pw",i),z=hr!=null&&profile?hrZones().z.findIndex(y=>hr<=y.hi):-1;
+  const o=[],h=$("d-pos");h.style.cssText="";h.textContent=(p[1]>0?(p[1]/1000).toFixed(2).replace(".",",")+" km · ":"")+q(p[0]-CUR.pts[0][0]);
+  if(sl!=null)o.push(["pente",(sl>0?"+":sl<0?"−":"")+Math.abs(Math.round(sl))+" %"]);
+  if(al!=null)o.push(["altitude",Math.round(al)+" m"]);
+  if(hr!=null)o.push(["FC"+(profile?" · zone "+(z<0?5:z+1):""),Math.round(hr)+" bpm"]);
+  if(pa!=null)o.push([CUR.run?"allure":"vitesse",CUR.run?fmtP(pa)+" /km":dec(Math.round(pa*10)/10)+" km/h"]);
+  if(ca!=null)o.push(["cadence",Math.round(ca)]);
+  if(pw!=null)o.push(["puissance",(CUR.est?"~":"")+Math.round(pw)+" W"]);
+  const e=$("d-vals");e.innerHTML="";o.forEach(y=>{const s=document.createElement("div"),b=document.createElement("b");b.textContent=y[1];s.append(b,y[0]);e.append(s)});
+  $("d-prev").classList.remove("hidden");$("d-next").classList.remove("hidden");
+  /* même endroit sur la carte */
+  if(carte&&typeof L!=="undefined"&&L.circleMarker&&p[5]!=null&&p[6]!=null&&!$("map").classList.contains("hidden")){
+    if(!curDot)curDot=L.circleMarker([p[5],p[6]],{radius:9,color:"#fff",weight:3,fillColor:"#F04A1D",fillOpacity:1}).addTo(carte);else curDot.setLatLng([p[5],p[6]]);
+  }
+}
+document.querySelectorAll(".cwrap").forEach(w=>{
+  const c=w.querySelector("canvas"),at=e=>{
+    if(!CUR||!c._g)return;const r=c.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left-c._g.L)/c._g.w)),F=CUR.fr;
+    let lo=0,hi=F.length-1;while(lo<hi){const m=(lo+hi)>>1;if(F[m]<f)lo=m+1;else hi=m}
+    curSet(lo>0&&f-F[lo-1]<F[lo]-f?lo-1:lo);
+  };
+  let on=false;
+  w.addEventListener("pointerdown",e=>{on=true;at(e);try{w.setPointerCapture(e.pointerId)}catch(x){}});
+  w.addEventListener("pointermove",e=>{if(on)at(e)});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(t=>w.addEventListener(t,()=>{on=false}));
+});
+$("d-prev").onclick=()=>CUR&&curSet(CUR.i-1);$("d-next").onclick=()=>CUR&&curSet(CUR.i+1);
 const fmtDur=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return (h?h+" h ":"")+pad2(m)+" min "+pad2(x)+" s"};
 /* Vitesse (m/s) lissée : fenêtre d'au moins 40 s et 40 m, valeurs irréalistes écartées, puis médiane sur 5 points */
 function speedSeries(pts,run){
