@@ -148,6 +148,7 @@ h3.dt{font:700 17px "Barlow Semi Condensed",system-ui,sans-serif;margin:16px 0 4
 #lrecap{position:absolute;left:8px;right:8px;bottom:8px;z-index:1000;background:rgba(47,107,255,.96);color:#fff;border-radius:12px;padding:10px 12px;font:700 18px "Barlow Semi Condensed",system-ui,sans-serif}
 #cfm{position:fixed;inset:0;z-index:5000;background:rgba(10,15,30,.72);display:grid;place-items:center;padding:16px}
 #cfm.hidden{display:none}
+#wtd{position:fixed;inset:0;z-index:5000;background:rgba(10,15,30,.72);display:grid;place-items:center;padding:16px}#wtd.hidden{display:none}
 #dbg{position:fixed;inset:0;z-index:5000;background:rgba(10,15,30,.72);display:grid;place-items:center;padding:16px}#dbg.hidden{display:none}#fct-start:disabled{opacity:.4}
 .card.foldable>h2{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0}.card.foldable>h2::after{content:"▾";color:var(--mute);font-size:18px}.card.foldable.fold>h2::after{content:"▸"}
 .card.foldable:not(.fold)>h2{margin-bottom:12px}.card.fold>*:not(h2){display:none!important}.card.fold{padding:16px 20px}
@@ -357,6 +358,7 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <h2 id="wk-title">Votre semaine</h2>
     <ul id="week"></ul>
     <div id="adv"></div>
+    <button type="button" class="alt" id="wt-open">⌚ Séances pour la montre</button>
     <button type="button" class="alt" id="mv-open">↔ Déplacer une séance</button>
     <div id="mv-box" class="hidden">
     <label class="f" for="mv-s">Déplacer une séance</label>
@@ -482,6 +484,15 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     </div>
     <label class="chk"><input type="checkbox" id="l-keep"> Garder l’écran allumé (consomme plus de batterie)</label>
   </div>
+  <div class="card" id="co-card">
+    <h2>Montre COROS</h2>
+    <p id="co-st"></p>
+    <p class="mute">Pour envoyer vos séances sur la montre. Vous vous connectez sur la page de COROS : votre mot de passe ne passe pas par l’appli. Service gratuit de COROS.</p>
+    <button id="co-in">Connecter mon compte COROS</button>
+    <button id="co-dg" class="hidden">Envoyer le diagnostic</button>
+    <button class="alt hidden" id="co-out">Déconnecter</button>
+    <p class="mute" id="co-msg" role="status"></p>
+  </div>
   <button id="lstart" class="hidden">Démarrer la séance</button>
   <button class="stop" id="end">Terminer la séance</button>
 </section>
@@ -506,6 +517,16 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p class="mute warn" id="dbg-m" role="status"></p>
     <button id="dbg-ok">Enregistrer le débrief</button>
     <button class="alt" id="dbg-x">Fermer</button>
+  </div>
+</div>
+
+<div id="wtd" class="hidden" role="dialog" aria-modal="true" aria-labelledby="wtd-t">
+  <div class="cfm-box">
+    <h2 id="wtd-t">Séances pour la montre</h2>
+    <p class="mute"><b>Garmin</b> : l’appli prépare un fichier d’entraînement avec les étapes, les durées et les zones de FC. <b>COROS</b> : envoi direct en préparation (roue ⚙, « Montre COROS »).</p>
+    <ul id="wt-list"></ul>
+    <p class="mute" id="wt-msg" role="status"></p>
+    <button class="alt" id="wt-x">Fermer</button>
   </div>
 </div>
 
@@ -626,6 +647,9 @@ nav{box-shadow:0 -2px 10px rgba(0,0,0,.06)}
     <p><b>Jamais de baisse automatique</b> : si vos sorties à fond restent nettement sous la FC max, si celle-ci date de plus d’un an ou si elle est seulement estimée d’après l’âge, l’appli propose un test, sans rien modifier.</p>
     <p><b>Test de FC max guidé</b> (onglet Profil) : avertissement médical à lire et à valider, échauffement de 15 ou 20 min, 3 montées de plus en plus fortes (2 min, 2 min 30, 3 min, la dernière à fond), retour au calme de 10 min. Chaque étape est annoncée. À la fin, l’appli propose la valeur tenue 10 s ; si la FC vient de la montre, synchronisez-la et le résultat s’affiche ensuite.</p>
     <p><b>Zones</b> : dès que la FC max change (proposition, test ou saisie dans le profil), les 5 zones, les consignes du plan, les alertes proposées au départ et les couleurs des courbes sont recalculées. Seule la « FC à ne pas dépasser en endurance », si vous l’avez fixée vous-même, garde votre valeur.</p></details>
+  <details class="card"><summary><b>Séances sur la montre</b></summary>
+    <p><b>Garmin</b> : onglet Plan, « ⌚ Séances pour la montre », touchez « Garmin » en face de la séance. L’appli crée un fichier .fit avec les étapes, leur durée et la cible (zone de FC, ou allure pour les fractions rapides sur plat). Enregistrez-le ou envoyez-le-vous, puis sur <b>connect.garmin.com</b> (site, dans un navigateur) : Entraînement › Entraînements › Importer, et « Envoyer vers l’appareil ». Garmin réserve l’envoi direct aux entreprises agréées : l’appli ne peut pas le faire elle-même.</p>
+    <p><b>COROS</b> : roue ⚙, « Montre COROS », « Connecter mon compte COROS ». La connexion se fait sur la page de COROS, votre mot de passe ne passe pas par l’appli, et « Déconnecter » efface l’accès du téléphone. L’envoi direct des séances est en préparation : « Envoyer le diagnostic » fournit le format attendu par COROS.</p></details>
   <details class="card"><summary><b>Séance en direct</b></summary>
     <p><b>Bilan du dimanche</b> : chaque dimanche à 19 h, une notification résume la semaine (séances faites, volume, D+), votre position par rapport à l’objectif (semaines restantes, plus longue sortie récente par rapport à celle visée) et indique si la charge de la semaine suivante est diminuée, augmentée ou inchangée. Le même texte est dans l’onglet Plan (« Semaine prochaine »). Ouvrez l’appli après votre dernière sortie pour qu’il soit à jour.</p>
     <p><b>Suivi en direct</b> : réglez une fois dans la roue ⚙ « Partage du suivi en direct » : votre prénom et les numéros qui recevront le lien (« Ajouter depuis mes contacts » les choisit dans votre répertoire). Avant chaque séance, cochez « Partager mon suivi » sur l’écran « Nouvelle séance » : au démarrage, le lien part tout seul par SMS (vous pouvez aussi le renvoyer à la main depuis la roue). Vos proches touchent le lien, sans rien installer : ils voient la carte avec votre trace, l’allure, le D+ et la FC, mise à jour toutes les 10 s, même écran éteint, et après la séance la trace complète. Le lien est secret et propre à chaque séance. Sous les données, un profil d’altitude se dessine en même temps que la course (point blanc = position actuelle). La première fois, Android demande l’autorisation d’envoyer des SMS ; si elle est refusée, ouvrez Réglages > Applications > Coach Running, autorisez les paramètres restreints, puis Autorisations > SMS.</p>
@@ -3592,6 +3616,107 @@ function renderProg(){
 }
 if(window.AndroidHealth){$("health").classList.remove("hidden");setTimeout(healthSync,900)}
 
+/* ===== Séances pour la montre : fichier .fit (Garmin) et compte COROS ===== */
+/* Étapes d'une séance : [{n:nom, s:secondes, k:"warm|work|rec|cool", hr:[bas,haut], pace:[lente,rapide] en s/km}] */
+function wkSteps(x){
+  if(!x||!x.seg)return null;
+  const z=hrZones().z,pc=paces();
+  return x.seg.map(([n,s])=>{
+    const k=/^Échauffement/.test(n)?"warm":/^Retour au calme/.test(n)?"cool":/^(Descente|Trot|Récup)/.test(n)?"rec":"work",o={n:n,s:s,k:k};
+    if(k!=="work")return o;
+    const q=/^(Côte|Montée)/.test(n)?3:/^(Terrain|Allure facile|Footing)/.test(n)?1:/^Seuil/.test(n)?3:null;
+    if(/^Rapide/.test(n)&&pc)o.pace=[Math.round(pc[I]*1.04),Math.round(pc[I]*.96)];
+    else if(q!=null)o.hr=[z[q].lo,z[q].hi];
+    return o;
+  });
+}
+const FITCRC=[0x0000,0xCC01,0xD801,0x1400,0xF001,0x3C00,0x2800,0xE401,0xA001,0x6C00,0x7800,0xB401,0x5000,0x9C01,0x8801,0x4400];
+function fitCrc(a){let c=0;for(const b of a){let t=FITCRC[c&15];c=(c>>4)&0xFFF;c=c^t^FITCRC[b&15];t=FITCRC[c&15];c=(c>>4)&0xFFF;c=c^t^FITCRC[(b>>4)&15]}return c}
+/* Fichier d'entraînement au format FIT : file_id, workout, workout_step */
+function fitWorkout(name,steps,trail){
+  const D=[],u8=v=>D.push(v&255),u16=v=>{u8(v);u8(v>>8)},u32=v=>{u16(v&65535);u16(Math.floor(v/65536))};
+  const str=(t,n)=>{const b=[...new TextEncoder().encode(t)];while(b.length>n-1){b.pop();while(b.length&&(b[b.length-1]&0xC0)===0x80)b.pop();if(b.length&&b[b.length-1]>=0xC0)b.pop()}for(let i=0;i<n;i++)u8(b[i]||0)};
+  const def=(l,g,F)=>{u8(0x40|l);u8(0);u8(0);u16(g);u8(F.length);F.forEach(f=>f.forEach(u8))};
+  const NL=40,SL=32;
+  def(0,0,[[0,1,0],[1,2,0x84],[2,2,0x84],[3,4,0x8C],[4,4,0x86]]);
+  u8(0);u8(5);u16(255);u16(1);u32((Date.now()/1000|0)%4294967294+1);u32(Math.floor(Date.now()/1000)-631065600);
+  def(1,26,[[8,NL,7],[4,1,0],[11,1,0],[6,2,0x84]]);
+  u8(1);str(name,NL);u8(1);u8(trail?3:0);u16(steps.length);
+  def(2,27,[[254,2,0x84],[0,SL,7],[1,1,0],[2,4,0x86],[3,1,0],[4,4,0x86],[5,4,0x86],[6,4,0x86],[7,1,0]]);
+  const IT={work:0,rec:4,warm:2,cool:3},sp=p=>Math.round(1e6/p);
+  steps.forEach((s,i)=>{
+    u8(2);u16(i);str(s.n,SL);u8(0);u32(s.s*1000);
+    if(s.hr){u8(1);u32(0);u32(s.hr[0]+100);u32(s.hr[1]+100)}
+    else if(s.pace){u8(0);u32(0);u32(sp(s.pace[0]));u32(sp(s.pace[1]))}
+    else{u8(2);u32(0);u32(0);u32(0)}
+    u8(IT[s.k]);
+  });
+  const H=[14,0x20,0x54,0x08,D.length&255,D.length>>8&255,D.length>>16&255,0,46,70,73,84],hc=fitCrc(H),A=H.concat([hc&255,hc>>8],D),c=fitCrc(A);
+  return new Uint8Array(A.concat([c&255,c>>8]));
+}
+/* Prochaines séances de course avec étapes, cette semaine et la suivante */
+function wkList(){
+  const out=[];
+  for(let off=0;off<2;off++){const W=weekPlan(off);for(let d=1;d<=7;d++){const dd=new Date(W.mon);dd.setDate(dd.getDate()+d-1);const di=iso(dd),x=W.days[d];if(di<today()||(di===today()&&sessions.some(s=>s.date===di&&isRun(s)))||!x.seg)continue;out.push({date:di,x:x,kind:W.ctx.kind})}}
+  return out;
+}
+async function shareBytes(name,mime,a,title){
+  let b="";for(let i=0;i<a.length;i+=8192)b+=String.fromCharCode.apply(null,a.subarray(i,i+8192));
+  try{if(window.AndroidBle&&AndroidBle.shareB64)return AndroidBle.shareB64(name,mime,btoa(b),title)}catch(e){}
+  const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([a],{type:mime}));l.download=name;l.click();return true;
+}
+function wtOpen(){
+  const box=$("wt-list"),L=wkList();box.innerHTML="";$("wt-msg").textContent="";
+  L.forEach(w=>{
+    const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("button");
+    a.textContent=fmtDate(w.date).slice(0,5)+" · "+NAMES[w.x.t]+(w.x.m?" · "+w.x.m+" min":"");a.style.flex="1";
+    b.type="button";b.className="alt";b.style.cssText="width:auto;margin:0;padding:8px 12px;font-size:14px";b.textContent="Garmin";
+    b.onclick=async()=>{
+      const n=NAMES[w.x.t]+" "+fmtDate(w.date).slice(0,5),f=fitWorkout(n,wkSteps(w.x),w.kind==="trail"||!!w.x.hill);
+      const ok=await shareBytes("Coach-Running_"+w.date+".fit","application/octet-stream",f,"Séance pour Garmin");
+      $("wt-msg").textContent=ok?"Enregistrez ou envoyez-vous le fichier, puis importez-le sur connect.garmin.com (Entraînement › Entraînements › Importer) et choisissez « Envoyer vers l’appareil ».":"Partage impossible.";
+    };
+    li.append(a,b);box.appendChild(li);
+  });
+  if(!L.length)box.innerHTML='<li class="mute">Aucune séance de course à venir.</li>';
+  $("wtd").classList.remove("hidden");
+}
+$("wt-open").onclick=wtOpen;$("wt-x").onclick=()=>$("wtd").classList.add("hidden");
+/* COROS */
+const CO=()=>window.AndroidCoros;let coN=0;const coW={};
+function corosAsk(tool,args){return new Promise(r=>{const id="c"+(++coN);coW[id]=r;if(tool)CO().call(id,tool,JSON.stringify(args||{}));else CO().tools(id)})}
+window.onCoros=j=>{
+  let o;try{o=JSON.parse(j)}catch(e){return}
+  if(o.kind==="wait"){$("co-msg").textContent="Connectez-vous sur la page COROS qui s’est ouverte, acceptez, puis revenez ici.";return}
+  if(o.kind==="login"){coUI();$("co-msg").textContent=o.ok?"✅ Compte COROS connecté. Touchez « Envoyer le diagnostic ».":"Connexion impossible : "+o.err+".";return}
+  const f=coW[o.id];if(f){delete coW[o.id];f(o)}
+};
+function coUI(){
+  const n=CO();let on=false;try{on=!!n&&n.status()==="on"}catch(e){}
+  $("co-in").classList.toggle("hidden",!n||on);$("co-dg").classList.toggle("hidden",!on);$("co-out").classList.toggle("hidden",!on);
+  $("co-st").textContent=!n?"Disponible seulement dans l’appli Android.":on?"Connecté.":"Non connecté.";
+}
+$("co-in").onclick=()=>{$("co-msg").textContent="Ouverture de la page COROS…";try{CO().login()}catch(e){$("co-msg").textContent="Connexion impossible."}};
+$("co-out").onclick=()=>{if(!confirm("Déconnecter le compte COROS ?"))return;CO().logout();coUI();$("co-msg").textContent="Compte déconnecté."};
+/* Diagnostic : format des séances et du D+ côté COROS, sans lieu ni trace GPS */
+const coTxt=o=>o.ok||o.res?((o.res&&o.res.content)||[]).map(c=>c.text||"").join("\n")||JSON.stringify(o.res):"ERREUR "+o.err;
+const coClean=t=>t.replace(/^.*\b(location|lieu|city|latitude|longitude|address)\b.*$/gim,"[masqué]").slice(0,5000);
+$("co-dg").onclick=async()=>{
+  const m=$("co-msg"),b=$("co-dg");b.disabled=true;m.textContent="Lecture du format COROS…";
+  try{
+    const T=await corosAsk(null);if(!T.ok)throw new Error(T.err);
+    const keep=/^(createScheduledWorkout|createSingleWorkout|updateScheduledWorkout|queryTrainingSchedule|queryScheduledWorkoutDetails|querySportRecords|queryActivitySummary|queryActivityLapData)$/;
+    let out="Diagnostic COROS · Coach Running "+(window.BUILD||"")+"\nOutils : "+T.tools.map(t=>t.name).join(", ")+"\n\n"+JSON.stringify(T.tools.filter(t=>keep.test(t.name)),null,1);
+    const d=n=>iso(new Date(Date.now()-n*DAY)).replace(/-/g,"");
+    const R=await corosAsk("querySportRecords",{startDate:d(14),endDate:d(0),limit:5}),r=coTxt(R);out+="\n\n=== querySportRecords\n"+coClean(r);
+    const id=/labelId\W+(\d{6,})/i.exec(r),sp=/sportType\W+(\d+)/i.exec(r)||/\((\d{2,5})\)/.exec(r);
+    if(id&&sp){const a={labelId:id[1],sportType:+sp[1]};out+="\n\n=== queryActivitySummary\n"+coClean(coTxt(await corosAsk("queryActivitySummary",a)));out+="\n\n=== queryActivityLapData\n"+coClean(coTxt(await corosAsk("queryActivityLapData",a)))}
+    await shareBytes("coros-diagnostic.txt","text/plain",new TextEncoder().encode(out),"Envoyer le diagnostic à Claude");
+    m.textContent="Partagez le fichier avec l’appli Claude, dans cette conversation. Il contient le format des séances et le résumé de votre dernière sortie, sans lieu, sans trace GPS et sans mot de passe.";
+  }catch(e){m.textContent="Lecture impossible : "+e.message+"."}
+  b.disabled=false;coUI();
+};
+
 /* Paramètres : la roue ⚙ regroupe partage, import/synchro, sauvegarde et notice */
 (function(){
   const help=$("help"),title=help.firstElementChild;
@@ -3616,9 +3741,9 @@ if(window.AndroidHealth){$("health").classList.remove("hidden");setTimeout(healt
   [$("a-imp"),$("h-go")].forEach(b=>{const c=b&&b.closest(".card");if(c&&!cards.includes(c))cards.push(c)});
   /* sauvegarde */
   const bk=$("exp").closest(".card");cards.push(bk);
-  $("gear").onclick=()=>{if(liveOn)return;placeSet(false);gearLoad();show("help")};
+  $("gear").onclick=()=>{if(liveOn)return;placeSet(false);gearLoad();coUI();show("help")};
   title.id="set-slot";title.className="";title.innerHTML='<h2 style="margin:4px 0 12px">Réglages</h2>';
-  const ss=$("sesset");let ref=title;[ss].concat(cards).forEach(c=>{ref.after(c);ref=c;fold(c)});
+  const ss=$("sesset");let ref=title;[ss,$("co-card")].concat(cards).forEach(c=>{ref.after(c);ref=c;fold(c)});
   /* toute la notice dans un seul volet */
   const nt=document.createElement("details");nt.className="card";nt.innerHTML='<summary><b>📖 Notice</b></summary><div id="ntc"></div>';
   const ds=[...help.querySelectorAll(":scope>details.card")],up=$("upd-st").closest("details");up.open=false;help.appendChild(nt);ds.forEach(d=>{if(d!==up)nt.lastChild.appendChild(d)});help.insertBefore(up,nt);

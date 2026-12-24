@@ -60,6 +60,25 @@ class DeviceBridge(private val act: ComponentActivity, private val web: WebView)
         }
     }
 
+    /** Partage d'un fichier binaire (séance .fit pour Garmin) fourni en base64. */
+    @JavascriptInterface
+    fun shareB64(name: String, mime: String, b64: String, title: String): Boolean {
+        return try {
+            val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            val dir = java.io.File(act.cacheDir, "share").apply { mkdirs() }
+            val f = java.io.File(dir, safe)
+            f.writeBytes(android.util.Base64.decode(b64, android.util.Base64.DEFAULT))
+            val uri = androidx.core.content.FileProvider.getUriForFile(act, act.packageName + ".files", f)
+            val i = android.content.Intent(android.content.Intent.ACTION_SEND)
+            i.type = mime
+            i.putExtra(android.content.Intent.EXTRA_STREAM, uri)
+            i.putExtra(android.content.Intent.EXTRA_SUBJECT, safe)
+            i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            act.runOnUiThread { act.startActivity(android.content.Intent.createChooser(i, title)) }
+            true
+        } catch (e: Exception) { false }
+    }
+
     /** Fichier binaire (image de la carte…) fourni en base64, dans Téléchargements/Coach Running. */
     @JavascriptInterface
     fun saveBase64(name: String, mime: String, b64: String): Boolean {

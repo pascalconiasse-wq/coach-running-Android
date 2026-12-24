@@ -158,6 +158,7 @@ class MainActivity : ComponentActivity() {
         // Pont minimal (écran allumé, sauvegarde). Si vous avez déjà votre propre pont
         // "AndroidBle" avec la connexion Bluetooth, gardez le vôtre et supprimez cette ligne.
         web.addJavascriptInterface(DeviceBridge(this, web), "AndroidBle")
+        web.addJavascriptInterface(CorosBridge(this, web), "AndroidCoros")
         web.addJavascriptInterface(TrackBridge(this, web) { p, t -> askPerms(p, t) }, "AndroidTrack")
         web.addJavascriptInterface(AppBridge(this, web), "AndroidApp")   // numéro de version + ouverture du lien de mise à jour
         if (Build.VERSION.SDK_INT >= 33) askPerms(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) { }   // notification du dimanche soir
